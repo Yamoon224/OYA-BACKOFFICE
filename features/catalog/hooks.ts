@@ -1,0 +1,75 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, unwrap, uploadPhoto } from '@/lib/api/client';
+import type { Establishment, ResourceInput, Window } from '@/lib/api/types';
+
+export function useEstablishments() {
+  return useQuery({
+    queryKey: ['establishments'],
+    staleTime: 300_000,
+    queryFn: async () => (await unwrap(api.GET('/admin/establishments'))).data,
+  });
+}
+
+export function useResources() {
+  return useQuery({ queryKey: ['resources'], queryFn: async () => (await unwrap(api.GET('/admin/resources'))).data });
+}
+
+export function useSchedule(resourceId: number) {
+  return useQuery({
+    queryKey: ['schedule', resourceId],
+    queryFn: async () =>
+      (await unwrap(api.GET('/admin/resources/{id}/schedule', { params: { path: { id: resourceId } } }))).data,
+  });
+}
+
+export function useSaveResource() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id?: number; input: ResourceInput }) =>
+      (
+        await unwrap(
+          id
+            ? api.PUT('/admin/resources/{id}', { params: { path: { id } }, body: input })
+            : api.POST('/admin/resources', { body: input }),
+        )
+      ).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['resources'] }),
+  });
+}
+
+export function useSaveSchedule(resourceId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (windows: Window[]) =>
+      unwrap(api.PUT('/admin/resources/{id}/schedule', { params: { path: { id: resourceId } }, body: { windows } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['schedule', resourceId] }),
+  });
+}
+
+export function usePhotos(resourceId: number) {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['resources'] });
+  return {
+    add: useMutation({ mutationFn: (file: File) => uploadPhoto(resourceId, file), onSuccess: refresh }),
+    remove: useMutation({
+      mutationFn: (photo: number) =>
+        unwrap(api.DELETE('/admin/resources/{id}/photos/{photo}', { params: { path: { id: resourceId, photo } } })),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+export function useSaveEstablishment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: Omit<Establishment, 'id'> & { id?: number }) =>
+      unwrap(
+        id
+          ? api.PUT('/admin/establishments/{id}', { params: { path: { id } }, body })
+          : api.POST('/admin/establishments', { body }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['establishments'] }),
+  });
+}
