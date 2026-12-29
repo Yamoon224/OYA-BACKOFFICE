@@ -21,11 +21,7 @@ export function Reports() {
       <div className="flex flex-wrap items-end gap-3">
         <Field label={t.reports.from} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field label={t.reports.to} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
-        <Select
-          label={t.fields.establishment}
-          value={establishment}
-          onChange={(e) => setEstablishment(e.target.value)}
-        >
+        <Select label={t.fields.establishment} value={establishment} onChange={(e) => setEstablishment(e.target.value)}>
           <option value="">{t.common.all}</option>
           {establishments.data?.map((e) => (
             <option key={e.id} value={e.id}>

@@ -66,6 +66,8 @@ export const resource = {
   id: '3',
   establishment_id: '1',
   name: 'Salle Baobab',
+  amenities: [] as string[],
+  bedrooms: [] as { name: string; beds: string }[],
   type: 'room',
   description: null,
   mode: 'slot',

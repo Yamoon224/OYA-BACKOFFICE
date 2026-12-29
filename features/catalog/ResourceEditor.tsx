@@ -15,6 +15,7 @@ import {
   useSchedule,
   useViews,
 } from './hooks';
+import { Amenities, Bedrooms } from './Features';
 import { fill, t } from '@/lib/i18n';
 
 export function ResourceEditor({ id }: { id?: string }) {
@@ -63,6 +64,8 @@ function Details({
           name: resource.name,
           type: resource.type,
           description: resource.description,
+          amenities: resource.amenities,
+          bedrooms: resource.bedrooms,
           mode: resource.mode,
           capacity: resource.capacity,
           is_exclusive: resource.is_exclusive,
@@ -81,6 +84,8 @@ function Details({
           name: '',
           type: 'room',
           description: '',
+          amenities: [],
+          bedrooms: [],
           mode: 'slot',
           capacity: 1,
           is_exclusive: true,
@@ -165,6 +170,8 @@ function Details({
             onChange={(e) => set('description', e.target.value)}
           />
         </label>
+        <Amenities value={input.amenities ?? []} onChange={(value) => set('amenities', value)} />
+        <Bedrooms value={input.bedrooms ?? []} onChange={(value) => set('bedrooms', value)} />
         <div className="sm:col-span-2">
           {check('is_exclusive', t.resources.exclusive)}
           {check('auto_confirm', t.resources.autoConfirm)}
