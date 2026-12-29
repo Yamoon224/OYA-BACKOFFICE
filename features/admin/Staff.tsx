@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Card, Failure, Field, Loading, Notice, Select } from '@/components/ui';
+import { DataTable, Pager } from '@/components/ui/DataTable';
 import type { Role, User } from '@/lib/api/types';
 import { roleLabels } from '@/lib/labels';
 import { useEstablishments } from '@/features/catalog/hooks';
@@ -16,7 +17,7 @@ export function Staff() {
   const me = useUser();
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.users.title}</h1>
       {editing ? (
         <StaffForm
@@ -29,40 +30,30 @@ export function Staff() {
       )}
       {staff.isPending && <Loading />}
       {staff.error && <Failure error={staff.error} />}
-      <ul className="space-y-2">
-        {staff.data?.data.map((user) => (
-          <li key={user.id}>
-            <Card className="flex items-center gap-3">
-              <div className="mr-auto">
-                <p className="font-bold">{user.name}</p>
-                <p className="text-muted">
-                  {user.email} · {roleLabels[user.role]}
-                  {user.disabled && ` · ${t.users.disabled}`}
-                  {!user.two_factor_enabled && ` · ${t.users.no2fa}`}
-                </p>
-              </div>
-              {user.id !== me.data?.id && (
-                <Button variant="secondary" onClick={() => setEditing(user)}>
+      {staff.data && (
+        <DataTable
+          label={t.users.title}
+          headers={t.users.columns}
+          rows={staff.data.data.map((user) => ({
+            key: user.id,
+            cells: [
+              <strong key="name">{user.name}</strong>,
+              user.email,
+              roleLabels[user.role],
+              [user.disabled ? t.users.disabled : t.users.active, !user.two_factor_enabled && t.users.no2fa]
+                .filter(Boolean)
+                .join(' · '),
+              user.id !== me.data?.id && (
+                <Button key="edit" variant="secondary" onClick={() => setEditing(user)}>
                   {t.common.edit}
                 </Button>
-              )}
-            </Card>
-          </li>
-        ))}
-      </ul>
+              ),
+            ],
+          }))}
+        />
+      )}
       {staff.data && staff.data.meta.total > staff.data.meta.per_page && (
-        <div className="flex gap-2">
-          <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            {t.common.previous}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={page * staff.data.meta.per_page >= staff.data.meta.total}
-            onClick={() => setPage(page + 1)}
-          >
-            {t.common.next}
-          </Button>
-        </div>
+        <Pager page={page} pages={Math.ceil(staff.data.meta.total / staff.data.meta.per_page)} onPage={setPage} />
       )}
     </div>
   );
@@ -75,7 +66,7 @@ function StaffForm({ user, done }: { user?: User; done: () => void }) {
   return (
     <Card>
       <form
-        className="space-y-3"
+        className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4"
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Card, Empty, Failure, Field, Loading, Notice, Select } from '@/components/ui';
+import { DataTable } from '@/components/ui/DataTable';
 import { formatDate, formatTime, zonedToIso } from '@/lib/format';
 import { useEstablishments, useResources } from '@/features/catalog/hooks';
 import { affectedBookings, useClosures, useCreateClosure, useDeleteClosure, type NewClosure } from './hooks';
@@ -23,30 +24,33 @@ export function Closures() {
       : fill(t.closures.whole, { name: establishments.data?.find((e) => e.id === establishmentId)?.name ?? '' });
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.closures.title}</h1>
       <NewClosureForm />
       {closures.data.length === 0 && <Empty>{t.closures.empty}</Empty>}
-      <ul className="space-y-2">
-        {closures.data.map((c) => (
-          <li key={c.id}>
-            <Card className="flex flex-wrap items-center gap-3">
-              <div className="mr-auto">
-                <p className="font-bold">{label(c.establishment_id, c.resource_id)}</p>
-                <p>
-                  {formatDate(c.starts_at, zone(c.establishment_id))}{' '}
-                  {formatTime(c.starts_at, zone(c.establishment_id))} →{' '}
-                  {formatDate(c.ends_at, zone(c.establishment_id))} {formatTime(c.ends_at, zone(c.establishment_id))}
-                </p>
-                {c.reason && <p className="text-muted">{c.reason}</p>}
-              </div>
-              <Button variant="secondary" onClick={() => remove.mutate(c.id)}>
-                {t.common.remove_definitely}
-              </Button>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {closures.data.length > 0 && (
+        <DataTable
+          label={t.closures.title}
+          headers={t.closures.columns}
+          pageSize={10}
+          rows={closures.data.map((c) => {
+            const at = (iso: string) =>
+              `${formatDate(iso, zone(c.establishment_id))} ${formatTime(iso, zone(c.establishment_id))}`;
+            return {
+              key: c.id,
+              cells: [
+                <strong key="what">{label(c.establishment_id, c.resource_id)}</strong>,
+                at(c.starts_at),
+                at(c.ends_at),
+                c.reason ?? '-',
+                <Button key="remove" variant="secondary" onClick={() => remove.mutate(c.id)}>
+                  {t.common.remove_definitely}
+                </Button>,
+              ],
+            };
+          })}
+        />
+      )}
     </div>
   );
 }
@@ -65,7 +69,7 @@ function NewClosureForm() {
   return (
     <Card className="space-y-3">
       <form
-        className="grid gap-3 sm:grid-cols-2"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         onChange={() => create.reset()}
         onSubmit={(event) => {
           event.preventDefault();

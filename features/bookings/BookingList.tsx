@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Empty, Failure, Field, Loading, Select } from '@/components/ui';
+import { Empty, Failure, Field, Loading, Select } from '@/components/ui';
+import { DataTable, Pager } from '@/components/ui/DataTable';
 import type { BookingStatus } from '@/lib/api/types';
 import { addDays } from '@/lib/format';
 import { statusLabels } from '@/lib/labels';
@@ -82,58 +83,22 @@ export function BookingList() {
       {list.error && <Failure error={list.error} retry={() => void list.refetch()} />}
       {list.data?.meta.total === 0 && <Empty>{t.bookings.empty}</Empty>}
       {list.data && list.data.meta.total > 0 && (
-        <div className="overflow-x-auto" role="region" aria-label={t.bookings.title} tabIndex={0}>
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b">
-                {[t.bookings.number, t.fields.client, t.fields.resource, t.fields.date, t.fields.status].map((h) => (
-                  <th key={h} scope="col" className="p-2">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.data.map((b) => (
-                <tr key={b.id} className="border-b border-muted/30">
-                  <td className="p-2">
-                    <BookingLink booking={b} />
-                  </td>
-                  <td className="p-2">{customer(b)}</td>
-                  <td className="p-2">{b.resource.name}</td>
-                  <td className="p-2">
-                    <When booking={b} />
-                  </td>
-                  <td className="p-2">
-                    <Status booking={b} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label={t.bookings.title}
+          headers={[t.bookings.number, t.fields.client, t.fields.resource, t.fields.date, t.fields.status]}
+          rows={list.data.data.map((b) => ({
+            key: b.id,
+            cells: [
+              <BookingLink key="number" booking={b} />,
+              customer(b),
+              b.resource.name,
+              <When key="when" booking={b} />,
+              <Status key="status" booking={b} />,
+            ],
+          }))}
+        />
       )}
-      {pages > 1 && (
-        <nav className="flex items-center gap-2" aria-label={t.bookings.pages}>
-          <Button
-            variant="secondary"
-            disabled={(filters.page ?? 1) <= 1}
-            onClick={() => set({ page: (filters.page ?? 1) - 1 })}
-          >
-            {t.common.previous}
-          </Button>
-          <span>
-            {filters.page} / {pages}
-          </span>
-          <Button
-            variant="secondary"
-            disabled={(filters.page ?? 1) >= pages}
-            onClick={() => set({ page: (filters.page ?? 1) + 1 })}
-          >
-            {t.common.next}
-          </Button>
-        </nav>
-      )}
+      {pages > 1 && <Pager page={filters.page ?? 1} pages={pages} onPage={(page) => set({ page })} />}
     </div>
   );
 }

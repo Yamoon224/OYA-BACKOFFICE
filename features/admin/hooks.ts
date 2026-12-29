@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import type { AffectedBooking, Role } from '@/lib/api/types';
 
@@ -68,8 +68,8 @@ export function useSaveStaff() {
   });
 }
 
-export function useReport(from: string, to: string, establishmentId?: string) {
-  return useQuery({
+function reportQuery(from: string, to: string, establishmentId?: string) {
+  return {
     queryKey: ['report', from, to, establishmentId],
     enabled: from !== '' && to >= from,
     queryFn: async () =>
@@ -78,7 +78,15 @@ export function useReport(from: string, to: string, establishmentId?: string) {
           api.GET('/admin/reports/occupancy', { params: { query: { from, to, establishment_id: establishmentId } } }),
         )
       ).data,
-  });
+  };
+}
+
+export function useReport(from: string, to: string, establishmentId?: string) {
+  return useQuery(reportQuery(from, to, establishmentId));
+}
+
+export function useReports(periods: { from: string; to: string }[]) {
+  return useQueries({ queries: periods.map(({ from, to }) => reportQuery(from, to)) });
 }
 
 export function useAudit(page: number) {

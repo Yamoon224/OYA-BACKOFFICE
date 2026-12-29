@@ -71,9 +71,16 @@ describe('menu', () => {
 
     expect(await screen.findByRole('link', { name: 'Planning' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Ressources' })).toBeNull();
+    // One account menu in the top bar, one at the foot of the sidebar.
+    const menus = screen.getAllByRole('button', { name: /^Mon compte/ });
+    expect(menus).toHaveLength(2);
+    await user.click(menus[0]!);
+    expect(screen.getByRole('link', { name: 'Profil' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Paramètres' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Déconnexion' }));
 
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/connexion'));
+    // At the root, the sign-in form takes the place of the menu.
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeVisible();
   });
 
   it('refuses a client account', async () => {
@@ -83,9 +90,18 @@ describe('menu', () => {
     expect(await screen.findByText(/n’a pas accès au backoffice/)).toBeVisible();
   });
 
+  it('shows the sign-in form at the root to a visitor', async () => {
+    answer('get', '/me', { code: 'unauthenticated' }, 401);
+    location.path = '/';
+    open(app);
+
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeVisible();
+    expect(screen.queryByText('page')).toBeNull();
+  });
+
   it('leaves public pages open', () => {
     answer('get', '/me', { code: 'unauthenticated' }, 401);
-    location.path = '/connexion';
+    location.path = '/mot-de-passe-oublie';
     open(app);
 
     expect(screen.getByText('page')).toBeVisible();

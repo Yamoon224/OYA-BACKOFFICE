@@ -32,7 +32,7 @@ export function ManualEntry() {
 
   return (
     <form
-      className="max-w-2xl space-y-4"
+      className="grid items-start gap-4 lg:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
         create.mutate(
@@ -55,7 +55,7 @@ export function ManualEntry() {
         );
       }}
     >
-      <h1 className="text-2xl font-bold">{t.entry.title}</h1>
+      <h1 className="text-2xl font-bold lg:col-span-2">{t.entry.title}</h1>
       <Select
         label={t.fields.resource}
         value={resource.id}

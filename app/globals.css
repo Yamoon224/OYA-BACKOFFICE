@@ -3,12 +3,12 @@
 /* Values of contracts/design-tokens.json, checked by tests/tokens.test.ts */
 :root {
   --background: #ffffff;
-  --surface: #f2f6f6;
-  --text: #17232b;
-  --muted: #5b6770;
-  --primary: #13303b;
+  --surface: #f7f7f7;
+  --text: #222222;
+  --muted: #666666;
+  --primary: #222222;
   --on-primary: #ffffff;
-  --accent: #0f766e;
+  --accent: #c4154f;
   --on-accent: #ffffff;
   --danger: #b42318;
   color-scheme: light;
@@ -16,14 +16,14 @@
 
 /* Light by default, whatever the device says. Dark is the user's own choice. */
 :root[data-theme='dark'] {
-  --background: #0e1a20;
-  --surface: #16262e;
-  --text: #e8eef0;
-  --muted: #a3b1b8;
-  --primary: #d5e6ea;
-  --on-primary: #0e1a20;
-  --accent: #4fbfb3;
-  --on-accent: #0e1a20;
+  --background: #121212;
+  --surface: #1e1e1e;
+  --text: #ededed;
+  --muted: #a8a8a8;
+  --primary: #ededed;
+  --on-primary: #121212;
+  --accent: #ff7394;
+  --on-accent: #121212;
   --danger: #f97066;
   color-scheme: dark;
 }
@@ -49,4 +49,87 @@ body {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Titles carry a rule of the brand colour that fades out. */
+#content h1,
+.title-rule {
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid;
+  border-image: linear-gradient(to right, var(--accent), transparent) 1;
+}
+
+/* The menu and the top bar keep the deep raspberry of the brand in both themes. */
+.brand-bar {
+  background: #6e1236;
+  color: #ffffff;
+}
+
+.brand-bar :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Thin scrollbars in the colours of the brand. Chrome ignores these rules when the
+   standard properties are set, which are therefore kept for the others. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #c4154f, #4338ca);
+    border-radius: 999px;
+  }
+  .brand-bar ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #ff7394, #a5b4fc);
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c4154f transparent;
+  }
+  .brand-bar * {
+    scrollbar-color: #ff7394 transparent;
+  }
+}
+
+.data-table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.data-table th {
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  font-weight: 700;
+}
+.data-table td {
+  max-width: 24rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.25rem 0.75rem;
+  height: 2.5rem;
+}
+.data-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Buttons inside a row stay within its height. */
+.btn-sm,
+.data-table td button {
+  min-height: 2rem;
+  padding-block: 0.125rem;
+}
+
+.chart-column {
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #4338ca));
 }

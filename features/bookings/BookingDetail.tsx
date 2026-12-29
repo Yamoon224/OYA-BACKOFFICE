@@ -19,33 +19,37 @@ export function BookingDetail({ id }: { id: string }) {
   const b = booking.data;
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-bold">{b.number}</h1>
         <Status booking={b} />
       </div>
-      <Card>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-muted">{t.fields.client}</dt>
-          <dd>{customer(b)}</dd>
-          <dt className="text-muted">{t.bookings.contact}</dt>
-          <dd>{b.client_email ?? b.customer_phone ?? '-'}</dd>
-          <dt className="text-muted">{t.fields.resource}</dt>
-          <dd>{b.resource.name}</dd>
-          <dt className="text-muted">{t.fields.date}</dt>
-          <dd>
-            <When booking={b} />
-          </dd>
-          <dt className="text-muted">{t.bookings.people}</dt>
-          <dd>{b.party_size}</dd>
-          <dt className="text-muted">{t.fields.price}</dt>
-          <dd>{formatPrice(b.price)}</dd>
-        </dl>
-      </Card>
-      {b.status === 'pending' && <PendingActions booking={b} />}
-      {(b.status === 'pending' || b.status === 'confirmed') && (
-        <Actions booking={b} started={Date.parse(b.starts_at) <= now} />
-      )}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <dt className="text-muted">{t.fields.client}</dt>
+            <dd>{customer(b)}</dd>
+            <dt className="text-muted">{t.bookings.contact}</dt>
+            <dd>{b.client_email ?? b.customer_phone ?? '-'}</dd>
+            <dt className="text-muted">{t.fields.resource}</dt>
+            <dd>{b.resource.name}</dd>
+            <dt className="text-muted">{t.fields.date}</dt>
+            <dd>
+              <When booking={b} />
+            </dd>
+            <dt className="text-muted">{t.bookings.people}</dt>
+            <dd>{b.party_size}</dd>
+            <dt className="text-muted">{t.fields.price}</dt>
+            <dd>{formatPrice(b.price)}</dd>
+          </dl>
+        </Card>
+        <div className="space-y-4">
+          {b.status === 'pending' && <PendingActions booking={b} />}
+          {(b.status === 'pending' || b.status === 'confirmed') && (
+            <Actions booking={b} started={Date.parse(b.starts_at) <= now} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

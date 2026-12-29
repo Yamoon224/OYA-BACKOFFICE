@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { Button, Card, Failure, Field, Notice } from '@/components/ui';
+import { AuthLayout } from './AuthLayout';
 import { ApiError } from '@/lib/api/client';
 import { useLogin, usePasswordReset, useTwoFactor, useUser } from './hooks';
 import { fill, t } from '@/lib/i18n';
@@ -20,8 +21,7 @@ export function Login() {
   if (needsCode && !codeStep) setCodeStep(true);
 
   return (
-    <Card className="mx-auto max-w-sm">
-      <h1 className="mb-4 text-xl font-bold">{t.session.brand}</h1>
+    <AuthLayout title={t.auth.login}>
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -40,7 +40,12 @@ export function Login() {
       >
         {login.error && <Notice tone="error">{login.error.message}</Notice>}
         <Field label={t.fields.email} name="email" type="email" autoComplete="username" required />
-        <Field label={t.fields.password} name="password" type="password" autoComplete="current-password" required />
+        <div className="relative">
+          <Field label={t.fields.password} name="password" type="password" autoComplete="current-password" required />
+          <Link className="absolute top-0 right-0 text-sm text-accent underline" href="/mot-de-passe-oublie">
+            {t.session.forgot}
+          </Link>
+        </div>
         {codeStep && (
           <Field
             label={t.session.code}
@@ -55,11 +60,8 @@ export function Login() {
         <Button type="submit" className="w-full" disabled={login.isPending}>
           {t.session.signIn}
         </Button>
-        <Link className="underline" href="/mot-de-passe-oublie">
-          {t.session.forgot}
-        </Link>
       </form>
-    </Card>
+    </AuthLayout>
   );
 }
 
@@ -125,11 +127,17 @@ export function TwoFactorSetup() {
   );
 }
 
+const back = (
+  <Link className="mt-4 block text-center text-sm text-accent underline" href="/">
+    {t.auth.back}
+  </Link>
+);
+
 export function ForgotPassword() {
   const { forgot } = usePasswordReset();
 
   return (
-    <Card className="mx-auto max-w-sm">
+    <AuthLayout title={t.session.forgot}>
       {forgot.isSuccess ? (
         <Notice tone="success">{t.session.resetSent}</Notice>
       ) : (
@@ -147,7 +155,8 @@ export function ForgotPassword() {
           </Button>
         </form>
       )}
-    </Card>
+      {back}
+    </AuthLayout>
   );
 }
 
@@ -156,11 +165,11 @@ export function ResetPassword() {
   const { reset } = usePasswordReset();
 
   return (
-    <Card className="mx-auto max-w-sm">
+    <AuthLayout title={t.auth.reset}>
       {reset.isSuccess ? (
         <Notice tone="success">
           {t.session.passwordSaved}{' '}
-          <Link className="underline" href="/connexion">
+          <Link className="underline" href="/">
             {t.session.signIn}
           </Link>
         </Notice>
@@ -190,6 +199,6 @@ export function ResetPassword() {
           </Button>
         </form>
       )}
-    </Card>
+    </AuthLayout>
   );
 }

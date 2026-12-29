@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Button, Notice } from '@/components/ui';
+import { Notice } from '@/components/ui';
 import { useLiveAlerts, useSound } from './alerts';
 import { usePendingCount } from './hooks';
 import { fill, t } from '@/lib/i18n';
@@ -17,14 +17,18 @@ export function LiveAlerts({ path }: { path?: string }) {
   }, [total, path]);
 
   return (
-    <div className="mb-3 space-y-2">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <span className="text-sm text-muted">{live ? t.alerts.live : t.alerts.polling}</span>
-        <Button variant="secondary" aria-pressed={sound.enabled} onClick={sound.toggle}>
-          {sound.enabled ? t.alerts.soundOn : t.alerts.soundOff}
-        </Button>
-      </div>
-      <div aria-live="polite">
+    <div className="flex items-center gap-2">
+      <span className="text-sm text-white/75 max-lg:sr-only">{live ? t.alerts.live : t.alerts.polling}</span>
+      <button
+        type="button"
+        aria-pressed={sound.enabled}
+        onClick={sound.toggle}
+        className="min-h-9 rounded-full border border-white/40 px-3 text-sm whitespace-nowrap hover:bg-white/10"
+      >
+        {sound.enabled ? t.alerts.soundOn : t.alerts.soundOff}
+      </button>
+      {/* Over the page, so that a new booking does not push it down. */}
+      <div aria-live="polite" className="fixed right-4 bottom-4 z-30 text-text">
         {latest && <Notice tone="success">{fill(t.alerts.newBooking, { number: latest })}</Notice>}
       </div>
     </div>

@@ -10,16 +10,18 @@ export function Templates() {
   const templates = useTemplates();
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.templates.title}</h1>
       <p className="text-muted">
         {fill(t.templates.variables, { list: '{name} {number} {resource} {date} {time} {reason}' })}
       </p>
       {templates.isPending && <Loading />}
       {templates.error && <Failure error={templates.error} />}
-      {templates.data?.map((template) => (
-        <Form key={`${template.key}-${template.customized}`} template={template} />
-      ))}
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {templates.data?.map((template) => (
+          <Form key={`${template.key}-${template.customized}`} template={template} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -43,6 +45,7 @@ function Form({ template }: { template: Template }) {
           <span className="block font-medium">{t.templates.body}</span>
           <textarea
             name="body"
+            placeholder={t.placeholders.message}
             rows={5}
             className="w-full rounded-md border bg-background p-2"
             defaultValue={template.body}

@@ -7,14 +7,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Loading, Notice } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import type { Role } from '@/lib/api/types';
-import { roleLabels } from '@/lib/labels';
-import { atLeast, useLogout, useUser } from '@/features/session/hooks';
+import { atLeast, useUser } from '@/features/session/hooks';
+import { Login } from '@/features/session/screens';
 import { LiveAlerts } from '@/features/bookings/LiveAlerts';
 import { usePendingCount } from '@/features/bookings/hooks';
 import { fill, t } from '@/lib/i18n';
+import { NavIcon, type IconName } from './NavIcon';
 import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from './UserMenu';
 
-const publicPaths = ['/connexion', '/mot-de-passe-oublie', '/reinitialiser'];
+// The root is public too: signed out, it is the sign-in page.
+const publicPaths = ['/mot-de-passe-oublie', '/reinitialiser'];
 
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -42,101 +45,163 @@ export function Providers({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-const menu: { href: string; label: string; role: Role }[] = [
-  { href: '/', label: t.menu.pending, role: 'agent' },
-  { href: '/reservations', label: t.menu.bookings, role: 'agent' },
-  { href: '/planning', label: t.menu.planning, role: 'agent' },
-  { href: '/saisie', label: t.menu.entry, role: 'agent' },
-  { href: '/ressources', label: t.menu.resources, role: 'manager' },
-  { href: '/fermetures', label: t.menu.closures, role: 'manager' },
-  { href: '/statistiques', label: t.menu.reports, role: 'manager' },
-  { href: '/etablissements', label: t.menu.establishments, role: 'manager' },
-  { href: '/utilisateurs', label: t.menu.users, role: 'admin' },
-  { href: '/audit', label: t.menu.audit, role: 'admin' },
-  { href: '/parametres', label: t.menu.settings, role: 'admin' },
+type Entry = { href: string; label: string; role: Role; icon: IconName };
+
+const groups: { title: string; entries: Entry[] }[] = [
+  {
+    title: t.groups.steering,
+    entries: [
+      { href: '/', label: t.menu.pending, role: 'agent', icon: 'dashboard' },
+      { href: '/statistiques', label: t.menu.reports, role: 'manager', icon: 'chart' },
+    ],
+  },
+  {
+    title: t.groups.operations,
+    entries: [
+      { href: '/reservations', label: t.menu.bookings, role: 'agent', icon: 'bookings' },
+      { href: '/planning', label: t.menu.planning, role: 'agent', icon: 'calendar' },
+      { href: '/saisie', label: t.menu.entry, role: 'agent', icon: 'plus' },
+    ],
+  },
+  {
+    title: t.groups.catalogue,
+    entries: [
+      { href: '/ressources', label: t.menu.resources, role: 'manager', icon: 'room' },
+      { href: '/fermetures', label: t.menu.closures, role: 'manager', icon: 'closed' },
+      { href: '/etablissements', label: t.menu.establishments, role: 'manager', icon: 'place' },
+    ],
+  },
+  {
+    title: t.groups.admin,
+    entries: [
+      { href: '/utilisateurs', label: t.menu.users, role: 'admin', icon: 'users' },
+      { href: '/audit', label: t.menu.audit, role: 'admin', icon: 'audit' },
+      { href: '/parametres', label: t.menu.settings, role: 'admin', icon: 'settings' },
+    ],
+  },
 ];
 
 export function Shell({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   const user = useUser();
-  const logout = useLogout();
   const router = useRouter();
   const path = usePathname();
   const open = publicPaths.includes(path);
-  // On a phone the menu takes the screen only when asked for.
-  const [expanded, setExpanded] = useState(false);
+  // Unset: shown beside the page on a wide screen, hidden on a phone.
+  const [menuOpen, setMenuOpen] = useState<boolean | null>(null);
+  const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
-    if (!open && user.data === null) router.replace('/connexion');
-  }, [open, user.data, router]);
+    if (!open && path !== '/' && user.data === null) router.replace('/');
+  }, [open, path, user.data, router]);
 
-  if (open) return <main className="p-4">{children}</main>;
+  if (open) return <main>{children}</main>;
+  // Also when the API cannot be reached: the form then says why signing in fails.
+  if (path === '/' && !user.data && !user.isPending) {
+    return (
+      <main>
+        <Login />
+      </main>
+    );
+  }
   if (user.error) return <Notice tone="error">{user.error.message}</Notice>;
   if (!user.data) return <Loading />;
   if (!atLeast(user.data.role, 'agent')) {
     return <Notice tone="error">{t.menu.noAccess}</Notice>;
   }
 
+  // A wide screen keeps the icons; a phone opens or closes its drawer.
+  const toggleMenu = () => {
+    if (window.innerWidth >= 768) setNarrow((value) => !value);
+    else setMenuOpen((value) => !value);
+  };
+  const compact = narrow ? 'md:sr-only' : '';
+  const bar = 'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 hover:bg-white/10';
+
   return (
     <div className="min-h-screen md:flex">
       <a href="#content" className="sr-only focus:not-sr-only focus:p-3">
         {t.menu.skip}
       </a>
+      {menuOpen && (
+        <div aria-hidden className="fixed inset-0 z-10 bg-black/50 md:hidden" onClick={() => setMenuOpen(null)} />
+      )}
       <nav
-        className="border-b border-muted/30 bg-surface p-2 md:w-56 md:border-r md:border-b-0"
+        className={`brand-bar fixed inset-y-0 left-0 z-20 w-64 shrink-0 flex-col p-3 md:sticky md:top-0 md:flex md:h-dvh ${
+          narrow ? 'md:w-20' : ''
+        } ${menuOpen ? 'flex' : 'hidden'}`}
         aria-label={t.menu.label}
       >
-        <button
-          type="button"
-          aria-expanded={expanded}
-          className="flex min-h-11 w-full items-center justify-between rounded-md px-3 font-medium md:hidden"
-          onClick={() => setExpanded((value) => !value)}
-        >
-          <span>
-            {t.menu.button} : {menu.find((e) => (e.href === '/' ? path === '/' : path.startsWith(e.href)))?.label}
+        <p className="mb-3 flex items-center gap-3 border-b border-white/15 pb-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logo.svg" alt="" className="size-12 rounded-xl ring-1 ring-white/40" />
+          <span className={`leading-tight ${compact}`}>
+            <span className="block text-lg font-bold">{t.auth.brand}</span>
+            <span className="text-sm text-white/75">{t.session.brand}</span>
           </span>
-          <span className="flex items-center gap-3">
-            {!expanded && <PendingBadge />}
-            <span aria-hidden>{expanded ? '×' : '☰'}</span>
-          </span>
-        </button>
-        <div className={`md:block ${expanded ? '' : 'hidden'}`}>
-          <ul className="flex flex-col gap-1">
-            {menu
-              .filter((entry) => atLeast(user.data?.role, entry.role))
-              .map((entry) => {
-                const current = entry.href === '/' ? path === '/' : path.startsWith(entry.href);
-                return (
-                  <li key={entry.href}>
-                    <Link
-                      href={entry.href}
-                      aria-current={current ? 'page' : undefined}
-                      onClick={() => setExpanded(false)}
-                      className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 ${current ? 'bg-primary text-on-primary' : ''}`}
-                    >
-                      {entry.label}
-                      {entry.href === '/' && <PendingBadge />}
-                    </Link>
-                  </li>
-                );
-              })}
-          </ul>
-          <div className="mt-3 hidden text-sm text-muted md:block">
-            <p>{user.data.name}</p>
-            <p>{roleLabels[user.data.role]}</p>
-          </div>
-          <ThemeToggle
-            initialDark={dark}
-            className="min-h-11 rounded-md px-3 underline aria-pressed:bg-primary aria-pressed:text-on-primary"
-          />
-          <button type="button" className="min-h-11 px-3 underline" onClick={() => logout.mutate()}>
-            {t.menu.signOut}
-          </button>
+        </p>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {groups.map((group) => {
+            const entries = group.entries.filter((entry) => atLeast(user.data?.role, entry.role));
+            if (entries.length === 0) return null;
+            return (
+              <div key={group.title} className="mb-4">
+                <p className={`px-3 pb-1 text-xs font-bold tracking-wider text-white/65 uppercase ${compact}`}>
+                  {group.title}
+                </p>
+                <ul>
+                  {entries.map((entry) => {
+                    const current = entry.href === '/' ? path === '/' : path.startsWith(entry.href);
+                    return (
+                      <li key={entry.href}>
+                        <Link
+                          href={entry.href}
+                          aria-current={current ? 'page' : undefined}
+                          onClick={() => setMenuOpen(null)}
+                          title={narrow ? entry.label : undefined}
+                          className={`flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 whitespace-nowrap ${
+                            current ? 'border-white bg-white/15 font-bold' : 'border-transparent hover:bg-white/10'
+                          }`}
+                        >
+                          <NavIcon name={entry.icon} />
+                          <span className={compact}>{entry.label}</span>
+                          {entry.href === '/' && (
+                            <span className={compact}>
+                              <PendingBadge />
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div className="border-t border-white/15 pt-2">
+          <UserMenu user={user.data} placement="sidebar" compact={narrow} onNavigate={() => setMenuOpen(null)} />
         </div>
       </nav>
-      <main id="content" className="min-w-0 flex-1 p-4">
-        <LiveAlerts path={path} />
-        {children}
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="brand-bar sticky top-0 z-[5] flex min-h-16 items-center gap-1 px-2">
+          <button
+            type="button"
+            className={bar}
+            aria-label={t.menu.button}
+            title={t.common.collapse}
+            onClick={toggleMenu}
+          >
+            <NavIcon name="menu" />
+          </button>
+          <span className="mr-auto" />
+          <LiveAlerts path={path} />
+          <ThemeToggle initialDark={dark} className={`${bar} text-sm whitespace-nowrap aria-pressed:bg-white/20`} />
+          <UserMenu user={user.data} placement="header" />
+        </header>
+        <main id="content" className="min-w-0 flex-1 p-4 md:p-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

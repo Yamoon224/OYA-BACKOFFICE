@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { buttonClass, Empty, Failure, Field, Loading, Select } from '@/components/ui';
+import { DataTable } from '@/components/ui/DataTable';
 import { csvReportUrl } from '@/lib/api/client';
 import { addDays, formatPrice, today } from '@/lib/format';
 import { useEstablishments } from '@/features/catalog/hooks';
@@ -37,47 +38,31 @@ export function Reports() {
       {report.error && <Failure error={report.error} />}
       {report.data?.length === 0 && <Empty>{t.reports.empty}</Empty>}
       {report.data && report.data.length > 0 && (
-        <div className="overflow-x-auto" role="region" aria-label={t.reports.title} tabIndex={0}>
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b">
-                {t.reports.columns.map((h) => (
-                  <th key={h} scope="col" className="p-2">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {report.data.map((row) => (
-                <tr key={`${row.resource_id}-${row.currency}`} className="border-b border-muted/30">
-                  <th scope="row" className="p-2">
-                    {row.resource_name}
-                  </th>
-                  <td className="p-2">{row.bookings}</td>
-                  <td className="p-2">{row.cancelled}</td>
-                  <td className="p-2">{row.no_show}</td>
-                  <td className="p-2">
-                    {row.occupancy_rate === null ? (
-                      '-'
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <span className="h-2 w-24 rounded bg-surface" aria-hidden="true">
-                          <span
-                            className="block h-2 rounded bg-accent"
-                            style={{ width: `${row.occupancy_rate * 100}%` }}
-                          />
-                        </span>
-                        {Math.round(row.occupancy_rate * 100)} %
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-2">{formatPrice({ amount: row.revenue, currency: row.currency })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label={t.reports.title}
+          headers={t.reports.columns}
+          pageSize={10}
+          rows={report.data.map((row) => ({
+            key: `${row.resource_id}-${row.currency}`,
+            cells: [
+              <strong key="name">{row.resource_name}</strong>,
+              row.bookings,
+              row.cancelled,
+              row.no_show,
+              row.occupancy_rate === null ? (
+                '-'
+              ) : (
+                <span key="rate" className="flex items-center gap-2">
+                  <span className="h-2 w-24 rounded bg-muted/20" aria-hidden="true">
+                    <span className="block h-2 rounded bg-accent" style={{ width: `${row.occupancy_rate * 100}%` }} />
+                  </span>
+                  {Math.round(row.occupancy_rate * 100)} %
+                </span>
+              ),
+              formatPrice({ amount: row.revenue, currency: row.currency }),
+            ],
+          }))}
+        />
       )}
     </div>
   );

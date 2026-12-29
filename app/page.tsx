@@ -1,5 +1,5 @@
-import { PendingBoard } from '@/features/bookings/PendingBoard';
+import { Dashboard } from '@/features/admin/Dashboard';
 
 export default function Page() {
-  return <PendingBoard />;
+  return <Dashboard />;
 }

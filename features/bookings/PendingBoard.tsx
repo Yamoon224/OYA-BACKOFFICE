@@ -19,10 +19,10 @@ export function PendingBoard() {
 
   return (
     <div className="space-y-3">
-      <h1 className="text-2xl font-bold">
+      <h2 className="title-rule text-lg font-bold">
         {t.pending.title}{' '}
         {total !== undefined && <span aria-label={fill(t.alerts.toProcess, { count: total })}>({total})</span>}
-      </h1>
+      </h2>
       {pending.isPending && <Loading />}
       {pending.error && <Failure error={pending.error} retry={() => void pending.refetch()} />}
       {total === 0 && <Empty>{t.pending.empty}</Empty>}

@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
 
 /** Touch targets are at least 44 px high (spec 5.1). */
 export const buttonClass = (variant: Variant = 'primary') =>
-  `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]}`;
+  `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]}`;
 
 export function Button({
   variant,
@@ -30,7 +30,7 @@ export function Button({
   return <button type="button" className={`${buttonClass(variant)} ${className}`} {...props} />;
 }
 
-const control = 'min-h-11 w-full rounded-md border border-muted/60 bg-background px-3 py-2';
+const control = 'min-h-11 w-full rounded-full border border-muted/60 bg-background px-4 py-2';
 
 function Eye({ crossed }: { crossed: boolean }) {
   return (
@@ -47,6 +47,15 @@ function Eye({ crossed }: { crossed: boolean }) {
       {crossed && <path d="M4 4l16 16" />}
     </svg>
   );
+}
+
+/** An example of what is expected; a field can always give its own. */
+function placeholderFor(type: string | undefined, label: string): string {
+  if (type === 'email') return t.placeholders.email;
+  if (type === 'tel') return t.placeholders.phone;
+  if (type === 'password') return t.placeholders.password;
+  if (type === 'search') return t.placeholders.search;
+  return `${label}…`;
 }
 
 export function Field({
@@ -69,6 +78,7 @@ export function Field({
           className={`${control} ${secret ? 'pr-12' : ''}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${id}-help` : undefined}
+          placeholder={placeholderFor(props.type, label)}
           {...props}
           type={secret && shown ? 'text' : props.type}
         />
@@ -108,7 +118,7 @@ export function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLS
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border border-muted/30 bg-surface p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-muted/25 bg-background p-4 ${className}`}>{children}</div>;
 }
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: ReactNode }) {

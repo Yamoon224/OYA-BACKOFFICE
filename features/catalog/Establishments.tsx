@@ -13,13 +13,15 @@ export function Establishments() {
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.establishments.title}</h1>
       {list.isPending && <Loading />}
       {list.error && <Failure error={list.error} />}
-      {list.data?.map((e) => (
-        <Form key={e.id} establishment={e} />
-      ))}
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {list.data?.map((e) => (
+          <Form key={e.id} establishment={e} />
+        ))}
+      </div>
       {atLeast(user.data?.role, 'admin') &&
         (adding ? (
           <Form done={() => setAdding(false)} />

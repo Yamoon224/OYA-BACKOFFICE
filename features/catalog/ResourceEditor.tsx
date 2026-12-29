@@ -28,12 +28,18 @@ export function ResourceEditor({ id }: { id?: string }) {
   if (id && !resource) return <Notice tone="error">{t.resources.notFound}</Notice>;
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold">{resource?.name ?? t.resources.create}</h1>
-      <Details resource={resource} establishments={establishments.data ?? []} />
-      {resource && <Photos resource={resource} />}
-      {resource && <Views resource={resource} />}
-      {resource && <Schedule resourceId={resource.id} />}
+      <div className={`grid items-start gap-4 ${resource ? 'xl:grid-cols-[3fr_2fr]' : ''}`}>
+        <Details resource={resource} establishments={establishments.data ?? []} />
+        {resource && (
+          <div className="space-y-4">
+            <Photos resource={resource} />
+            <Views resource={resource} />
+            <Schedule resourceId={resource.id} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -166,6 +172,7 @@ function Details({
           <textarea
             className="w-full rounded-md border bg-background p-2"
             rows={4}
+            placeholder={t.placeholders.description}
             value={input.description ?? ''}
             onChange={(e) => set('description', e.target.value)}
           />

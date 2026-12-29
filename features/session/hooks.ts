@@ -41,8 +41,9 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => unwrap(api.POST('/auth/logout')),
     onSettled: () => {
-      client.clear();
+      // Clearing 'me' as well would leave the screens watching a query that no longer exists.
       client.setQueryData(['me'], null);
+      client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
     },
   });
 }
@@ -67,4 +68,12 @@ export function usePasswordReset() {
         unwrap(api.POST('/auth/reset-password', { body })),
     }),
   };
+}
+
+export function useUpdateProfile() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; phone: string | null }) => unwrap(api.PATCH('/me', { body })),
+    onSuccess: ({ user }) => client.setQueryData(['me'], user),
+  });
 }
