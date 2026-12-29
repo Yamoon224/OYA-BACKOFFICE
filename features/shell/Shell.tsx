@@ -12,6 +12,7 @@ import { atLeast, useLogout, useUser } from '@/features/session/hooks';
 import { LiveAlerts } from '@/features/bookings/LiveAlerts';
 import { usePendingCount } from '@/features/bookings/hooks';
 import { fill, t } from '@/lib/i18n';
+import { ThemeToggle } from './ThemeToggle';
 
 const publicPaths = ['/connexion', '/mot-de-passe-oublie', '/reinitialiser'];
 
@@ -55,12 +56,14 @@ const menu: { href: string; label: string; role: Role }[] = [
   { href: '/parametres', label: t.menu.settings, role: 'admin' },
 ];
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   const user = useUser();
   const logout = useLogout();
   const router = useRouter();
   const path = usePathname();
   const open = publicPaths.includes(path);
+  // On a phone the menu takes the screen only when asked for.
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (!open && user.data === null) router.replace('/connexion');
@@ -82,32 +85,53 @@ export function Shell({ children }: { children: ReactNode }) {
         className="border-b border-muted/30 bg-surface p-2 md:w-56 md:border-r md:border-b-0"
         aria-label={t.menu.label}
       >
-        <ul className="flex gap-1 overflow-x-auto md:flex-col">
-          {menu
-            .filter((entry) => atLeast(user.data?.role, entry.role))
-            .map((entry) => {
-              const current = entry.href === '/' ? path === '/' : path.startsWith(entry.href);
-              return (
-                <li key={entry.href}>
-                  <Link
-                    href={entry.href}
-                    aria-current={current ? 'page' : undefined}
-                    className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 ${current ? 'bg-primary text-on-primary' : ''}`}
-                  >
-                    {entry.label}
-                    {entry.href === '/' && <PendingBadge />}
-                  </Link>
-                </li>
-              );
-            })}
-        </ul>
-        <div className="mt-3 hidden text-sm text-muted md:block">
-          <p>{user.data.name}</p>
-          <p>{roleLabels[user.data.role]}</p>
-        </div>
-        <button type="button" className="min-h-11 px-3 underline" onClick={() => logout.mutate()}>
-          {t.menu.signOut}
+        <button
+          type="button"
+          aria-expanded={expanded}
+          className="flex min-h-11 w-full items-center justify-between rounded-md px-3 font-medium md:hidden"
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <span>
+            {t.menu.button} : {menu.find((e) => (e.href === '/' ? path === '/' : path.startsWith(e.href)))?.label}
+          </span>
+          <span className="flex items-center gap-3">
+            {!expanded && <PendingBadge />}
+            <span aria-hidden>{expanded ? '×' : '☰'}</span>
+          </span>
         </button>
+        <div className={`md:block ${expanded ? '' : 'hidden'}`}>
+          <ul className="flex flex-col gap-1">
+            {menu
+              .filter((entry) => atLeast(user.data?.role, entry.role))
+              .map((entry) => {
+                const current = entry.href === '/' ? path === '/' : path.startsWith(entry.href);
+                return (
+                  <li key={entry.href}>
+                    <Link
+                      href={entry.href}
+                      aria-current={current ? 'page' : undefined}
+                      onClick={() => setExpanded(false)}
+                      className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 ${current ? 'bg-primary text-on-primary' : ''}`}
+                    >
+                      {entry.label}
+                      {entry.href === '/' && <PendingBadge />}
+                    </Link>
+                  </li>
+                );
+              })}
+          </ul>
+          <div className="mt-3 hidden text-sm text-muted md:block">
+            <p>{user.data.name}</p>
+            <p>{roleLabels[user.data.role]}</p>
+          </div>
+          <ThemeToggle
+            initialDark={dark}
+            className="min-h-11 rounded-md px-3 underline aria-pressed:bg-primary aria-pressed:text-on-primary"
+          />
+          <button type="button" className="min-h-11 px-3 underline" onClick={() => logout.mutate()}>
+            {t.menu.signOut}
+          </button>
+        </div>
       </nav>
       <main id="content" className="min-w-0 flex-1 p-4">
         <LiveAlerts path={path} />

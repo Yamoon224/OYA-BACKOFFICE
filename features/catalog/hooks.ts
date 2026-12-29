@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap, uploadPhoto } from '@/lib/api/client';
+import { api, unwrap, uploadPhoto, uploadView, type ViewUpload } from '@/lib/api/client';
 import type { Establishment, ResourceInput, Window } from '@/lib/api/types';
 
 export function useEstablishments() {
@@ -56,6 +56,19 @@ export function usePhotos(resourceId: number) {
     remove: useMutation({
       mutationFn: (photo: number) =>
         unwrap(api.DELETE('/admin/resources/{id}/photos/{photo}', { params: { path: { id: resourceId, photo } } })),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+export function useViews(resourceId: number) {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['resources'] });
+  return {
+    add: useMutation({ mutationFn: (view: ViewUpload) => uploadView(resourceId, view), onSuccess: refresh }),
+    remove: useMutation({
+      mutationFn: (view: number) =>
+        unwrap(api.DELETE('/admin/resources/{id}/views/{view}', { params: { path: { id: resourceId, view } } })),
       onSuccess: refresh,
     }),
   };

@@ -14,19 +14,18 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0e1a20;
-    --surface: #16262e;
-    --text: #e8eef0;
-    --muted: #a3b1b8;
-    --primary: #d5e6ea;
-    --on-primary: #0e1a20;
-    --accent: #4fbfb3;
-    --on-accent: #0e1a20;
-    --danger: #f97066;
-    color-scheme: dark;
-  }
+/* Light by default, whatever the device says. Dark is the user's own choice. */
+:root[data-theme='dark'] {
+  --background: #0e1a20;
+  --surface: #16262e;
+  --text: #e8eef0;
+  --muted: #a3b1b8;
+  --primary: #d5e6ea;
+  --on-primary: #0e1a20;
+  --accent: #4fbfb3;
+  --on-accent: #0e1a20;
+  --danger: #f97066;
+  color-scheme: dark;
 }
 
 @theme inline {

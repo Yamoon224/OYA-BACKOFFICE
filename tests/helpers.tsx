@@ -81,6 +81,7 @@ export const resource = {
   published: true,
   establishment,
   photos: [{ id: 5, url: 'http://localhost:8000/storage/a.webp' }],
+  views: [],
 };
 
 const today = new Date().toISOString().slice(0, 10);

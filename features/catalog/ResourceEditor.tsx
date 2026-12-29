@@ -6,7 +6,15 @@ import { Button, Card, Failure, Field, Loading, Notice, Select } from '@/compone
 import type { AdminResource, ResourceInput, Window } from '@/lib/api/types';
 import { minutesToTime, timeToMinutes } from '@/lib/format';
 import { weekdays } from '@/lib/labels';
-import { useEstablishments, usePhotos, useResources, useSaveResource, useSaveSchedule, useSchedule } from './hooks';
+import {
+  useEstablishments,
+  usePhotos,
+  useResources,
+  useSaveResource,
+  useSaveSchedule,
+  useSchedule,
+  useViews,
+} from './hooks';
 import { fill, t } from '@/lib/i18n';
 
 export function ResourceEditor({ id }: { id?: number }) {
@@ -23,6 +31,7 @@ export function ResourceEditor({ id }: { id?: number }) {
       <h1 className="text-2xl font-bold">{resource?.name ?? t.resources.create}</h1>
       <Details resource={resource} establishments={establishments.data ?? []} />
       {resource && <Photos resource={resource} />}
+      {resource && <Views resource={resource} />}
       {resource && <Schedule resourceId={resource.id} />}
     </div>
   );
@@ -197,6 +206,49 @@ function Photos({ resource }: { resource: AdminResource }) {
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) add.mutate(file);
+          e.target.value = '';
+        }}
+      />
+      {(add.error ?? remove.error) && <Notice tone="error">{(add.error ?? remove.error)?.message}</Notice>}
+    </Card>
+  );
+}
+
+function Views({ resource }: { resource: AdminResource }) {
+  const { add, remove } = useViews(resource.id);
+  const [kind, setKind] = useState<'panorama' | 'model'>('panorama');
+  const [label, setLabel] = useState('');
+  const kinds = { panorama: t.resources.panorama, model: t.resources.model };
+
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-bold">{t.resources.views}</h2>
+      <ul className="space-y-2">
+        {resource.views.map((view) => (
+          <li key={view.id} className="flex flex-wrap items-center justify-between gap-2">
+            <a href={view.url} className="inline-flex min-h-11 items-center underline" target="_blank" rel="noreferrer">
+              {kinds[view.kind]}
+              {view.label ? ` : ${view.label}` : ''}
+            </a>
+            <Button variant="secondary" onClick={() => remove.mutate(view.id)}>
+              {t.common.remove}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <Select label={t.resources.viewKind} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
+        <option value="panorama">{kinds.panorama}</option>
+        <option value="model">{kinds.model}</option>
+      </Select>
+      <Field label={t.resources.viewLabel} value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} />
+      <Field
+        label={kind === 'panorama' ? t.resources.addPanorama : t.resources.addModel}
+        type="file"
+        accept={kind === 'panorama' ? 'image/jpeg,image/png,image/webp' : '.glb'}
+        disabled={add.isPending}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) add.mutate({ kind, label, file }, { onSuccess: () => setLabel('') });
           e.target.value = '';
         }}
       />

@@ -1,6 +1,11 @@
 /** Every text of the backoffice. Another language is another file with the same shape. */
 export const fr = {
+  theme: {
+    dark: 'Thème sombre',
+  },
   common: {
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     loading: 'Chargement…',
     retry: 'Réessayer',
     save: 'Enregistrer',
@@ -31,6 +36,7 @@ export const fr = {
     price: 'Prix',
   },
   menu: {
+    button: 'Menu',
     skip: 'Aller au contenu',
     label: 'Menu principal',
     pending: 'À traiter',
@@ -179,6 +185,13 @@ export const fr = {
     isPublished: 'Publiée sur le site et l’application',
     photos: 'Photos',
     addPhoto: 'Ajouter une photo (JPEG, PNG ou WebP, 5 Mo maximum)',
+    views: 'Vues à 360° et en 3D',
+    viewKind: 'Type de vue',
+    viewLabel: 'Nom de la vue (facultatif)',
+    panorama: 'Panorama 360°',
+    model: 'Modèle 3D',
+    addPanorama: 'Ajouter un panorama (image 360°, deux fois plus large que haute, 20 Mo maximum)',
+    addModel: 'Ajouter un modèle 3D (fichier .glb, 20 Mo maximum)',
     hours: 'Horaires d’ouverture (heure de l’établissement)',
     opens: 'De',
     closes: 'À',

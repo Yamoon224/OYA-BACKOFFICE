@@ -87,6 +87,26 @@ export async function uploadPhoto(resourceId: number, file: File): Promise<void>
   );
 }
 
+export interface ViewUpload {
+  kind: 'panorama' | 'model';
+  label: string;
+  file: File;
+}
+
+export async function uploadView(resourceId: number, { kind, label, file }: ViewUpload): Promise<void> {
+  const body = new FormData();
+  body.append('kind', kind);
+  if (label) body.append('label', label);
+  body.append('file', file);
+  await unwrap(
+    api.POST('/admin/resources/{id}/views', {
+      params: { path: { id: resourceId } },
+      body: body as unknown as { kind: 'panorama' | 'model'; file: string },
+      bodySerializer: () => body,
+    }),
+  );
+}
+
 /** Signs a private websocket channel subscription with the session cookie. */
 export async function authorizeChannel(socketId: string, channel: string): Promise<{ auth: string }> {
   if (!cookie('XSRF-TOKEN')) await fetch(`${API_URL}/sanctum/csrf-cookie`, { credentials: 'include' });

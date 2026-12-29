@@ -2,6 +2,7 @@
 
 import {
   useId,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -31,6 +32,23 @@ export function Button({
 
 const control = 'min-h-11 w-full rounded-md border border-muted/60 bg-background px-3 py-2';
 
+function Eye({ crossed }: { crossed: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+      {crossed && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
 export function Field({
   label,
   error,
@@ -38,18 +56,34 @@ export function Field({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }) {
   const id = useId();
+  const [shown, setShown] = useState(false);
+  const secret = props.type === 'password';
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        className={control}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error || hint ? `${id}-help` : undefined}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          className={`${control} ${secret ? 'pr-12' : ''}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? `${id}-help` : undefined}
+          {...props}
+          type={secret && shown ? 'text' : props.type}
+        />
+        {secret && (
+          <button
+            type="button"
+            className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center text-muted hover:text-text"
+            aria-label={shown ? t.common.hidePassword : t.common.showPassword}
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+          >
+            <Eye crossed={shown} />
+          </button>
+        )}
+      </div>
       {(error || hint) && (
         <p id={`${id}-help`} className={`text-sm ${error ? 'text-danger' : 'text-muted'}`}>
           {error ?? hint}
