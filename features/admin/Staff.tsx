@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Card, Failure, Field, Loading, Notice, Select } from '@/components/ui';
-import { DataTable, Pager } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import type { Role, User } from '@/lib/api/types';
 import { roleLabels } from '@/lib/labels';
 import { useEstablishments } from '@/features/catalog/hooks';
@@ -11,8 +11,8 @@ import { useSaveStaff, useStaff } from './hooks';
 import { t } from '@/lib/i18n';
 
 export function Staff() {
-  const [page, setPage] = useState(1);
-  const staff = useStaff(page);
+  const list = useListState();
+  const staff = useStaff(list.query);
   const [editing, setEditing] = useState<User | 'new' | null>(null);
   const me = useUser();
 
@@ -34,6 +34,9 @@ export function Staff() {
         <DataTable
           label={t.users.title}
           headers={t.users.columns}
+          sortKeys={['name', 'email', 'role', 'disabled', null]}
+          list={list}
+          meta={staff.data.meta}
           rows={staff.data.data.map((user) => ({
             key: user.id,
             cells: [
@@ -51,9 +54,6 @@ export function Staff() {
             ],
           }))}
         />
-      )}
-      {staff.data && staff.data.meta.total > staff.data.meta.per_page && (
-        <Pager page={page} pages={Math.ceil(staff.data.meta.total / staff.data.meta.per_page)} onPage={setPage} />
       )}
     </div>
   );

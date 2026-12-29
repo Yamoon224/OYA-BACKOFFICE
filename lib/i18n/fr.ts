@@ -4,6 +4,9 @@ export const fr = {
     dark: 'Thème sombre',
   },
   common: {
+    perPage: 'Par page',
+    everything: 'Tous',
+    total: '{count} au total',
     page: '{page} / {pages}',
     collapse: 'Réduire ou agrandir le menu',
     showPassword: 'Afficher le mot de passe',

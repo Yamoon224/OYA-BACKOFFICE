@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Empty, Failure, Field, Loading, Select } from '@/components/ui';
-import { DataTable, Pager } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import type { BookingStatus } from '@/lib/api/types';
 import { addDays } from '@/lib/format';
 import { statusLabels } from '@/lib/labels';
@@ -12,16 +12,20 @@ import { useBookings, type Filters } from './hooks';
 import { t } from '@/lib/i18n';
 
 export function BookingList() {
-  const [filters, setFilters] = useState<Filters>({ page: 1 });
+  const [filters, setFilters] = useState<Filters>({});
+  const table = useListState();
   const [day, setDay] = useState('');
   const establishments = useEstablishments();
   const resources = useResources();
   const list = useBookings({
     ...filters,
+    ...(table.query as Filters),
     ...(day ? { from: `${day}T00:00:00Z`, to: `${addDays(day, 1)}T00:00:00Z` } : {}),
   });
-  const set = (patch: Filters) => setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
-  const pages = list.data ? Math.ceil(list.data.meta.total / list.data.meta.per_page) : 0;
+  const set = (patch: Filters) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    table.setPage(1);
+  };
 
   return (
     <div className="space-y-4">
@@ -86,6 +90,9 @@ export function BookingList() {
         <DataTable
           label={t.bookings.title}
           headers={[t.bookings.number, t.fields.client, t.fields.resource, t.fields.date, t.fields.status]}
+          sortKeys={['number', 'client', 'resource', 'starts_at', 'status']}
+          list={table}
+          meta={list.data.meta}
           rows={list.data.data.map((b) => ({
             key: b.id,
             cells: [
@@ -98,7 +105,6 @@ export function BookingList() {
           }))}
         />
       )}
-      {pages > 1 && <Pager page={filters.page ?? 1} pages={pages} onPage={(page) => set({ page })} />}
     </div>
   );
 }

@@ -1,63 +1,103 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { fill, t } from '@/lib/i18n';
 import { Button } from './index';
 
-export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
-  return (
-    <nav className="flex items-center justify-end gap-2" aria-label={t.bookings.pages}>
-      <Button variant="secondary" className="btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        {t.common.previous}
-      </Button>
-      <span className="text-sm text-muted">{fill(t.common.page, { page, pages: Math.max(pages, 1) })}</span>
-      <Button variant="secondary" className="btn-sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        {t.common.next}
-      </Button>
-    </nav>
-  );
+export const pageSizes = ['5', '10', '15', '20', '25', '50', '100', 'all'] as const;
+
+/** What a list asks of the server: it sorts and pages, the table only shows. */
+export function useListState() {
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState('10');
+  const [order, setOrder] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
+
+  return {
+    page,
+    perPage,
+    order,
+    setPage,
+    setPerPage: (value: string) => {
+      setPerPage(value);
+      setPage(1);
+    },
+    /** Ascending, then descending, then the order of the server again. */
+    toggle: (key: string) => {
+      setOrder((current) => {
+        if (current?.key !== key) return { key, dir: 'asc' };
+        return current.dir === 'asc' ? { key, dir: 'desc' } : null;
+      });
+      setPage(1);
+    },
+    query: { page, per_page: perPage, ...(order ? { sort: order.key, dir: order.dir } : {}) },
+  };
 }
+
+export type ListState = ReturnType<typeof useListState>;
 
 export interface Row {
   key: string;
   cells: ReactNode[];
 }
 
-/**
- * Compact striped table, one line per row. It pages the rows itself, unless the
- * server already did: give no page size then, and put a Pager under it.
- */
+/** Compact striped table, one line per row, with its sortable columns and its pages. */
 export function DataTable({
   label,
   headers,
+  sortKeys = [],
   rows,
-  pageSize,
+  list,
+  meta,
 }: {
   label: string;
   headers: readonly string[];
+  /** By column; a column without a key cannot be sorted on. */
+  sortKeys?: readonly (string | null)[];
   rows: Row[];
-  pageSize?: number;
+  list: ListState;
+  meta?: { total: number; per_page: number };
 }) {
-  const [wanted, setPage] = useState(1);
-  const pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
-  const page = Math.min(wanted, pages);
-  const shown = pageSize ? rows.slice((page - 1) * pageSize, page * pageSize) : rows;
+  const id = useId();
+  const total = meta?.total ?? rows.length;
+  const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1;
 
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-xl border border-muted/25" role="region" aria-label={label} tabIndex={0}>
+      <div
+        className="overflow-x-auto rounded-xl border border-muted/25 shadow-md"
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+      >
         <table className="data-table">
           <thead>
             <tr>
-              {headers.map((header) => (
-                <th key={header} scope="col">
-                  {header}
-                </th>
-              ))}
+              {headers.map((header, index) => {
+                const key = sortKeys[index];
+                const dir = key && list.order?.key === key ? list.order.dir : null;
+                return (
+                  <th
+                    key={header}
+                    scope="col"
+                    aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+                  >
+                    {key ? (
+                      <button type="button" className="flex items-center gap-1" onClick={() => list.toggle(key)}>
+                        {header}
+                        <span aria-hidden className={dir ? '' : 'opacity-60'}>
+                          {dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : '↕'}
+                        </span>
+                      </button>
+                    ) : (
+                      header
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {shown.map((row) => (
+            {rows.map((row) => (
               <tr key={row.key}>
                 {row.cells.map((cell, index) => (
                   <td key={index}>{cell}</td>
@@ -67,7 +107,43 @@ export function DataTable({
           </tbody>
         </table>
       </div>
-      {pages > 1 && <Pager page={page} pages={pages} onPage={setPage} />}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="flex items-center gap-2">
+          <label htmlFor={id}>{t.common.perPage}</label>
+          <select
+            id={id}
+            className="min-h-9 rounded-full border border-muted/60 bg-background px-3"
+            value={list.perPage}
+            onChange={(e) => list.setPerPage(e.target.value)}
+          >
+            {pageSizes.map((size) => (
+              <option key={size} value={size}>
+                {size === 'all' ? t.common.everything : size}
+              </option>
+            ))}
+          </select>
+          <span className="text-muted">{fill(t.common.total, { count: total })}</span>
+        </span>
+        <nav className="flex items-center gap-2" aria-label={t.bookings.pages}>
+          <Button
+            variant="secondary"
+            className="btn-sm"
+            disabled={list.page <= 1}
+            onClick={() => list.setPage(list.page - 1)}
+          >
+            {t.common.previous}
+          </Button>
+          <span className="text-muted">{fill(t.common.page, { page: list.page, pages })}</span>
+          <Button
+            variant="secondary"
+            className="btn-sm"
+            disabled={list.page >= pages}
+            onClick={() => list.setPage(list.page + 1)}
+          >
+            {t.common.next}
+          </Button>
+        </nav>
+      </div>
     </div>
   );
 }

@@ -12,7 +12,9 @@ export interface Filters {
   to?: string;
   search?: string;
   page?: number;
-  per_page?: number;
+  per_page?: string;
+  sort?: 'number' | 'client' | 'resource' | 'starts_at' | 'status';
+  dir?: 'asc' | 'desc';
 }
 
 export function useBookings(filters: Filters, options: { background?: boolean } = {}) {
@@ -116,5 +118,5 @@ export function useCreateBooking() {
 
 /** Requests waiting for an answer, kept up to date even without real time. */
 export function usePendingCount(): number | undefined {
-  return useBookings({ status: 'pending', per_page: 100 }, { background: true }).data?.meta.total;
+  return useBookings({ status: 'pending', per_page: '100' }, { background: true }).data?.meta.total;
 }

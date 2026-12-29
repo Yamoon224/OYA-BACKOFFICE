@@ -8,7 +8,7 @@ import { useBookings } from './hooks';
 import { fill, t } from '@/lib/i18n';
 
 export function PendingBoard() {
-  const pending = useBookings({ status: 'pending', per_page: 100 }, { background: true });
+  const pending = useBookings({ status: 'pending', per_page: '100' }, { background: true });
   const [now, setNow] = useState(() => Date.now());
   const total = pending.data?.meta.total;
 

@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { buttonClass, Empty, Failure, Loading } from '@/components/ui';
-import { DataTable } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import { formatPrice } from '@/lib/format';
-import { useResources } from './hooks';
+import { useResourcePage } from './hooks';
 import { t } from '@/lib/i18n';
 
 export function ResourceList() {
-  const resources = useResources();
+  const list = useListState();
+  const resources = useResourcePage(list.query);
 
   return (
     <div className="space-y-4">
@@ -20,13 +21,15 @@ export function ResourceList() {
       </div>
       {resources.isPending && <Loading />}
       {resources.error && <Failure error={resources.error} retry={() => void resources.refetch()} />}
-      {resources.data?.length === 0 && <Empty>{t.resources.empty}</Empty>}
-      {resources.data && resources.data.length > 0 && (
+      {resources.data?.data.length === 0 && <Empty>{t.resources.empty}</Empty>}
+      {resources.data && resources.data.data.length > 0 && (
         <DataTable
           label={t.resources.title}
           headers={t.resources.columns}
-          pageSize={10}
-          rows={resources.data.map((r) => ({
+          sortKeys={['name', 'establishment.name', 'capacity', 'price.amount', 'published']}
+          list={list}
+          meta={resources.data.meta}
+          rows={resources.data.data.map((r) => ({
             key: r.id,
             cells: [
               <Link key="name" href={`/ressources/${r.id}`} className="font-bold text-accent underline">

@@ -1,7 +1,8 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap, uploadPhoto, uploadView, type ViewUpload } from '@/lib/api/client';
+import type { paths } from '@/lib/api/schema';
 import type { Establishment, ResourceInput, Window } from '@/lib/api/types';
 
 export function useEstablishments() {
@@ -9,6 +10,16 @@ export function useEstablishments() {
     queryKey: ['establishments'],
     staleTime: 300_000,
     queryFn: async () => (await unwrap(api.GET('/admin/establishments'))).data,
+  });
+}
+
+/** One page of the resources, for their table. */
+export function useResourcePage(list: object) {
+  const query = list as NonNullable<paths['/admin/resources']['get']['parameters']['query']>;
+  return useQuery({
+    queryKey: ['resources', query],
+    placeholderData: keepPreviousData,
+    queryFn: () => unwrap(api.GET('/admin/resources', { params: { query } })),
   });
 }
 

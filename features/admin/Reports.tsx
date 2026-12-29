@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { buttonClass, Empty, Failure, Field, Loading, Select } from '@/components/ui';
-import { DataTable } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import { csvReportUrl } from '@/lib/api/client';
 import { addDays, formatPrice, today } from '@/lib/format';
 import { useEstablishments } from '@/features/catalog/hooks';
-import { useReport } from './hooks';
+import { useReportPage } from './hooks';
 import { t } from '@/lib/i18n';
 
 export function Reports() {
@@ -14,7 +14,8 @@ export function Reports() {
   const [from, setFrom] = useState(() => addDays(today(), -29));
   const [establishment, setEstablishment] = useState('');
   const establishments = useEstablishments();
-  const report = useReport(from, to, establishment || undefined);
+  const list = useListState();
+  const report = useReportPage(from, to, establishment || undefined, list.query);
 
   return (
     <div className="space-y-4">
@@ -36,13 +37,15 @@ export function Reports() {
       </div>
       {report.isLoading && <Loading />}
       {report.error && <Failure error={report.error} />}
-      {report.data?.length === 0 && <Empty>{t.reports.empty}</Empty>}
-      {report.data && report.data.length > 0 && (
+      {report.data?.data.length === 0 && <Empty>{t.reports.empty}</Empty>}
+      {report.data && report.data.data.length > 0 && (
         <DataTable
           label={t.reports.title}
           headers={t.reports.columns}
-          pageSize={10}
-          rows={report.data.map((row) => ({
+          sortKeys={['resource_name', 'bookings', 'cancelled', 'no_show', 'occupancy_rate', 'revenue']}
+          list={list}
+          meta={report.data.meta}
+          rows={report.data.data.map((row) => ({
             key: `${row.resource_id}-${row.currency}`,
             cells: [
               <strong key="name">{row.resource_name}</strong>,

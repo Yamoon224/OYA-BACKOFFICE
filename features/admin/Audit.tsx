@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { Failure, Loading } from '@/components/ui';
-import { DataTable, Pager } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import { useAudit } from './hooks';
 import { t } from '@/lib/i18n';
 
 export function Audit() {
-  const [page, setPage] = useState(1);
-  const audit = useAudit(page);
+  const list = useListState();
+  const audit = useAudit(list.query);
 
   if (audit.isPending) return <Loading />;
   if (audit.error) return <Failure error={audit.error} />;
@@ -19,6 +18,9 @@ export function Audit() {
       <DataTable
         label={t.audit.title}
         headers={t.audit.columns}
+        sortKeys={['created_at', 'actor_id', 'action', 'subject_type', null, 'ip_address']}
+        list={list}
+        meta={audit.data.meta}
         rows={audit.data.data.map((e) => ({
           key: String(e.id),
           cells: [
@@ -33,7 +35,6 @@ export function Audit() {
           ],
         }))}
       />
-      <Pager page={page} pages={Math.ceil(audit.data.meta.total / audit.data.meta.per_page)} onPage={setPage} />
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function Planning() {
       from: `${addDays(date, -31)}T00:00:00Z`,
       to: `${addDays(date, days.length + 1)}T00:00:00Z`,
       resource_id: resourceId || undefined,
-      per_page: 200,
+      per_page: '200',
     },
     { background: true },
   );
@@ -74,7 +74,7 @@ export function Planning() {
       <div className="overflow-x-auto" role="region" aria-label={t.planning.title} tabIndex={0}>
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr>
+            <tr className="table-head">
               <th scope="col" className="border p-2">
                 {t.fields.resource}
               </th>

@@ -106,8 +106,23 @@ body {
 }
 .data-table th {
   padding: 0.5rem 0.75rem;
-  background: var(--surface);
   font-weight: 700;
+}
+/* The same gradient in both themes: white stays readable on it. */
+.table-head {
+  background: linear-gradient(90deg, #c4154f, #4338ca);
+  color: #ffffff;
+}
+.data-table thead tr {
+  background: linear-gradient(90deg, #c4154f, #4338ca);
+  color: #ffffff;
+}
+.data-table th button {
+  min-height: 2rem;
+  font-weight: 700;
+}
+.data-table thead :focus-visible {
+  outline-color: #ffffff;
 }
 .data-table td {
   max-width: 24rem;

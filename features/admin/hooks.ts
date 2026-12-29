@@ -1,11 +1,22 @@
 'use client';
 
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, unwrap } from '@/lib/api/client';
+import type { paths } from '@/lib/api/schema';
 import type { AffectedBooking, Role } from '@/lib/api/types';
 
-export function useClosures() {
-  return useQuery({ queryKey: ['closures'], queryFn: async () => (await unwrap(api.GET('/admin/closures'))).data });
+type ClosureQuery = NonNullable<paths['/admin/closures']['get']['parameters']['query']>;
+type StaffQuery = NonNullable<paths['/admin/users']['get']['parameters']['query']>;
+type AuditQuery = NonNullable<paths['/admin/audit-logs']['get']['parameters']['query']>;
+type ReportQuery = Omit<paths['/admin/reports/occupancy']['get']['parameters']['query'], 'from' | 'to'>;
+
+export function useClosures(list: object) {
+  const query = list as ClosureQuery;
+  return useQuery({
+    queryKey: ['closures', query],
+    placeholderData: keepPreviousData,
+    queryFn: () => unwrap(api.GET('/admin/closures', { params: { query } })),
+  });
 }
 
 export interface NewClosure {
@@ -39,10 +50,12 @@ export function useDeleteClosure() {
   });
 }
 
-export function useStaff(page: number) {
+export function useStaff(list: object) {
+  const query = list as StaffQuery;
   return useQuery({
-    queryKey: ['staff', page],
-    queryFn: () => unwrap(api.GET('/admin/users', { params: { query: { page } } })),
+    queryKey: ['staff', query],
+    placeholderData: keepPreviousData,
+    queryFn: () => unwrap(api.GET('/admin/users', { params: { query } })),
   });
 }
 
@@ -89,10 +102,28 @@ export function useReports(periods: { from: string; to: string }[]) {
   return useQueries({ queries: periods.map(({ from, to }) => reportQuery(from, to)) });
 }
 
-export function useAudit(page: number) {
+export function useAudit(list: object) {
+  const query = list as AuditQuery;
   return useQuery({
-    queryKey: ['audit', page],
-    queryFn: () => unwrap(api.GET('/admin/audit-logs', { params: { query: { page } } })),
+    queryKey: ['audit', query],
+    placeholderData: keepPreviousData,
+    queryFn: () => unwrap(api.GET('/admin/audit-logs', { params: { query } })),
+  });
+}
+
+/** The same figures, sorted and paged by the server for the statistics table. */
+export function useReportPage(from: string, to: string, establishmentId: string | undefined, list: object) {
+  const query = list as ReportQuery;
+  return useQuery({
+    queryKey: ['report', from, to, establishmentId, query],
+    enabled: from !== '' && to >= from,
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      unwrap(
+        api.GET('/admin/reports/occupancy', {
+          params: { query: { from, to, establishment_id: establishmentId, ...query } },
+        }),
+      ),
   });
 }
 

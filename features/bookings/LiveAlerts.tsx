@@ -13,7 +13,8 @@ export function LiveAlerts({ path }: { path?: string }) {
   const total = usePendingCount();
 
   useEffect(() => {
-    document.title = total ? `(${total}) ${t.alerts.title}` : t.alerts.title;
+    const title = document.title.replace(/^\(\d+\) /, '') || t.alerts.title;
+    document.title = total ? `(${total}) ${title}` : title;
   }, [total, path]);
 
   return (

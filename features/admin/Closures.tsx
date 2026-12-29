@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import { Button, Card, Empty, Failure, Field, Loading, Notice, Select } from '@/components/ui';
-import { DataTable } from '@/components/ui/DataTable';
+import { DataTable, useListState } from '@/components/ui/DataTable';
 import { formatDate, formatTime, zonedToIso } from '@/lib/format';
 import { useEstablishments, useResources } from '@/features/catalog/hooks';
 import { affectedBookings, useClosures, useCreateClosure, useDeleteClosure, type NewClosure } from './hooks';
 import { fill, t } from '@/lib/i18n';
 
 export function Closures() {
-  const closures = useClosures();
+  const list = useListState();
+  const closures = useClosures(list.query);
   const establishments = useEstablishments();
   const resources = useResources();
   const remove = useDeleteClosure();
@@ -27,13 +28,15 @@ export function Closures() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.closures.title}</h1>
       <NewClosureForm />
-      {closures.data.length === 0 && <Empty>{t.closures.empty}</Empty>}
-      {closures.data.length > 0 && (
+      {closures.data.data.length === 0 && <Empty>{t.closures.empty}</Empty>}
+      {closures.data.data.length > 0 && (
         <DataTable
           label={t.closures.title}
           headers={t.closures.columns}
-          pageSize={10}
-          rows={closures.data.map((c) => {
+          sortKeys={[null, 'starts_at', 'ends_at', 'reason', null]}
+          list={list}
+          meta={closures.data.meta}
+          rows={closures.data.data.map((c) => {
             const at = (iso: string) =>
               `${formatDate(iso, zone(c.establishment_id))} ${formatTime(iso, zone(c.establishment_id))}`;
             return {

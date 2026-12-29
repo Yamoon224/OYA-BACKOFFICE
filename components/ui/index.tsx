@@ -118,7 +118,9 @@ export function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLS
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-muted/25 bg-background p-4 ${className}`}>{children}</div>;
+  return (
+    <div className={`rounded-2xl border border-muted/25 bg-background p-4 shadow-md ${className}`}>{children}</div>
+  );
 }
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: ReactNode }) {
