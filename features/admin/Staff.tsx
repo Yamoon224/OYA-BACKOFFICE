@@ -7,6 +7,7 @@ import { roleLabels } from '@/lib/labels';
 import { useEstablishments } from '@/features/catalog/hooks';
 import { useUser } from '@/features/session/hooks';
 import { useSaveStaff, useStaff } from './hooks';
+import { t } from '@/lib/i18n';
 
 export function Staff() {
   const [page, setPage] = useState(1);
@@ -16,7 +17,7 @@ export function Staff() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">Utilisateurs internes</h1>
+      <h1 className="text-2xl font-bold">{t.users.title}</h1>
       {editing ? (
         <StaffForm
           key={editing === 'new' ? 0 : editing.id}
@@ -24,7 +25,7 @@ export function Staff() {
           done={() => setEditing(null)}
         />
       ) : (
-        <Button onClick={() => setEditing('new')}>Inviter un utilisateur</Button>
+        <Button onClick={() => setEditing('new')}>{t.users.invite}</Button>
       )}
       {staff.isPending && <Loading />}
       {staff.error && <Failure error={staff.error} />}
@@ -36,13 +37,13 @@ export function Staff() {
                 <p className="font-bold">{user.name}</p>
                 <p className="text-muted">
                   {user.email} · {roleLabels[user.role]}
-                  {user.disabled && ' · Désactivé'}
-                  {!user.two_factor_enabled && ' · 2FA non activée'}
+                  {user.disabled && ` · ${t.users.disabled}`}
+                  {!user.two_factor_enabled && ` · ${t.users.no2fa}`}
                 </p>
               </div>
               {user.id !== me.data?.id && (
                 <Button variant="secondary" onClick={() => setEditing(user)}>
-                  Modifier
+                  {t.common.edit}
                 </Button>
               )}
             </Card>
@@ -52,14 +53,14 @@ export function Staff() {
       {staff.data && staff.data.meta.total > staff.data.meta.per_page && (
         <div className="flex gap-2">
           <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Précédent
+            {t.common.previous}
           </Button>
           <Button
             variant="secondary"
             disabled={page * staff.data.meta.per_page >= staff.data.meta.total}
             onClick={() => setPage(page + 1)}
           >
-            Suivant
+            {t.common.next}
           </Button>
         </div>
       )}
@@ -93,18 +94,12 @@ function StaffForm({ user, done }: { user?: User; done: () => void }) {
       >
         {!user && (
           <>
-            <Field label="Nom" name="name" required />
-            <Field
-              label="Adresse e-mail"
-              name="email"
-              type="email"
-              hint="Un lien pour choisir son mot de passe sera envoyé."
-              required
-            />
+            <Field label={t.fields.name} name="name" required />
+            <Field label={t.fields.email} name="email" type="email" hint={t.users.inviteHint} required />
           </>
         )}
         {user && <p className="font-bold">{user.name}</p>}
-        <Select label="Rôle" name="role" defaultValue={user?.role ?? 'agent'}>
+        <Select label={t.users.role} name="role" defaultValue={user?.role ?? 'agent'}>
           {(['agent', 'manager', 'admin'] as const).map((role) => (
             <option key={role} value={role}>
               {roleLabels[role]}
@@ -112,7 +107,7 @@ function StaffForm({ user, done }: { user?: User; done: () => void }) {
           ))}
         </Select>
         <fieldset>
-          <legend className="font-medium">Établissements</legend>
+          <legend className="font-medium">{t.users.establishments}</legend>
           {establishments.data?.map((e) => (
             <label key={e.id} className="flex min-h-11 items-center gap-3">
               <input
@@ -129,16 +124,16 @@ function StaffForm({ user, done }: { user?: User; done: () => void }) {
         {user && (
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" name="disabled" className="size-5" defaultChecked={user.disabled} />
-            Compte désactivé
+            {t.users.disabledAccount}
           </label>
         )}
         {save.error && <Notice tone="error">{save.error.message}</Notice>}
         <div className="flex gap-2">
           <Button type="submit" disabled={save.isPending}>
-            Enregistrer
+            {t.common.save}
           </Button>
           <Button variant="secondary" onClick={done}>
-            Annuler
+            {t.common.cancel}
           </Button>
         </div>
       </form>

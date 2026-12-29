@@ -4,14 +4,17 @@ import { Button, Card, Failure, Field, Loading, Notice } from '@/components/ui';
 import type { Template } from '@/lib/api/types';
 import { templateLabels } from '@/lib/labels';
 import { useTemplateActions, useTemplates } from './hooks';
+import { fill, t } from '@/lib/i18n';
 
 export function Templates() {
   const templates = useTemplates();
 
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">Textes des notifications</h1>
-      <p className="text-muted">Variables : {'{name} {number} {resource} {date} {time} {reason}'}</p>
+      <h1 className="text-2xl font-bold">{t.templates.title}</h1>
+      <p className="text-muted">
+        {fill(t.templates.variables, { list: '{name} {number} {resource} {date} {time} {reason}' })}
+      </p>
       {templates.isPending && <Loading />}
       {templates.error && <Failure error={templates.error} />}
       {templates.data?.map((template) => (
@@ -35,9 +38,9 @@ function Form({ template }: { template: Template }) {
         }}
       >
         <h2 className="font-bold">{templateLabels[template.key] ?? template.key}</h2>
-        <Field label="Objet" name="subject" defaultValue={template.subject} required />
+        <Field label={t.templates.subject} name="subject" defaultValue={template.subject} required />
         <label className="block space-y-1">
-          <span className="block font-medium">Message</span>
+          <span className="block font-medium">{t.templates.body}</span>
           <textarea
             name="body"
             rows={5}
@@ -47,14 +50,14 @@ function Form({ template }: { template: Template }) {
           />
         </label>
         {save.error && <Notice tone="error">{save.error.message}</Notice>}
-        {save.isSuccess && <Notice tone="success">Enregistré.</Notice>}
+        {save.isSuccess && <Notice tone="success">{t.common.saved}</Notice>}
         <div className="flex gap-2">
           <Button type="submit" disabled={save.isPending}>
-            Enregistrer
+            {t.common.save}
           </Button>
           {template.customized && (
             <Button variant="secondary" onClick={() => reset.mutate(template.key)}>
-              Texte d’origine
+              {t.templates.original}
             </Button>
           )}
         </div>

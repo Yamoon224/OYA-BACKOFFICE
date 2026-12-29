@@ -9,6 +9,7 @@ import { statusLabels } from '@/lib/labels';
 import { useResources } from '@/features/catalog/hooks';
 import { customer } from './components';
 import { useBookings } from './hooks';
+import { t } from '@/lib/i18n';
 
 const localDate = (b: Booking, iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: b.timezone }).format(new Date(iso));
@@ -41,20 +42,20 @@ export function Planning() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Planning</h1>
+      <h1 className="text-2xl font-bold">{t.planning.title}</h1>
       <div className="flex flex-wrap items-end gap-3">
         <Field
-          label="À partir du"
+          label={t.planning.from}
           type="date"
           value={date}
           onChange={(e) => e.target.value && setDate(e.target.value)}
         />
-        <Select label="Vue" value={view} onChange={(e) => setView(e.target.value as 'day' | 'week')}>
-          <option value="day">Jour</option>
-          <option value="week">Semaine</option>
+        <Select label={t.planning.view} value={view} onChange={(e) => setView(e.target.value as 'day' | 'week')}>
+          <option value="day">{t.planning.day}</option>
+          <option value="week">{t.planning.week}</option>
         </Select>
-        <Select label="Ressource" value={resourceId} onChange={(e) => setResourceId(Number(e.target.value))}>
-          <option value={0}>Toutes</option>
+        <Select label={t.fields.resource} value={resourceId} onChange={(e) => setResourceId(Number(e.target.value))}>
+          <option value={0}>{t.common.allFeminine}</option>
           {resources.data?.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
@@ -62,20 +63,20 @@ export function Planning() {
           ))}
         </Select>
         <Button variant="secondary" onClick={() => setDate(addDays(date, -days.length))}>
-          Précédent
+          {t.common.previous}
         </Button>
         <Button variant="secondary" onClick={() => setDate(addDays(date, days.length))}>
-          Suivant
+          {t.common.next}
         </Button>
       </div>
       {(bookings.isPending || resources.isPending) && <Loading />}
       {bookings.error && <Failure error={bookings.error} retry={() => void bookings.refetch()} />}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label={t.planning.title} tabIndex={0}>
         <table className="w-full border-collapse text-left">
           <thead>
             <tr>
               <th scope="col" className="border p-2">
-                Ressource
+                {t.fields.resource}
               </th>
               {days.map((day) => {
                 const label = formatDay(day);

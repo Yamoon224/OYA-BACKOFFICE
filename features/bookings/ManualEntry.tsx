@@ -7,6 +7,7 @@ import { today } from '@/lib/format';
 import { useResources } from '@/features/catalog/hooks';
 import { useCreateBooking } from './hooks';
 import { PeriodPicker, type When } from './PeriodPicker';
+import { t } from '@/lib/i18n';
 
 /** BO-05: phone and counter bookings, with the same availability checks. */
 export function ManualEntry() {
@@ -25,7 +26,7 @@ export function ManualEntry() {
   if (resources.error) return <Failure error={resources.error} />;
 
   const resource = resources.data.find((r) => r.id === resourceId) ?? resources.data[0];
-  if (!resource) return <Notice>Aucune ressource.</Notice>;
+  if (!resource) return <Notice>{t.entry.noResource}</Notice>;
   const complete = resource.mode === 'slot' ? when.starts_at : when.start_date && when.end_date;
   const change = () => setKey(crypto.randomUUID());
 
@@ -54,9 +55,9 @@ export function ManualEntry() {
         );
       }}
     >
-      <h1 className="text-2xl font-bold">Saisir une réservation</h1>
+      <h1 className="text-2xl font-bold">{t.entry.title}</h1>
       <Select
-        label="Ressource"
+        label={t.fields.resource}
         value={resource.id}
         onChange={(e) => {
           setResourceId(Number(e.target.value));
@@ -71,7 +72,7 @@ export function ManualEntry() {
         ))}
       </Select>
       <Field
-        label="Nombre de personnes"
+        label={t.entry.partySize}
         type="number"
         min={1}
         max={resource.capacity}
@@ -96,7 +97,7 @@ export function ManualEntry() {
         }}
       />
       <Field
-        label="Nom du client"
+        label={t.entry.customer}
         value={name}
         onChange={(e) => {
           setName(e.target.value);
@@ -105,7 +106,7 @@ export function ManualEntry() {
         required
       />
       <Field
-        label="Téléphone"
+        label={t.fields.phone}
         type="tel"
         value={phone}
         onChange={(e) => {
@@ -116,15 +117,15 @@ export function ManualEntry() {
       {create.error && <Notice tone="error">{create.error.message}</Notice>}
       {create.data && (
         <Notice tone="success">
-          Réservation{' '}
+          {t.entry.done}{' '}
           <Link className="underline" href={`/reservations/${create.data.data.id}`}>
             {create.data.data.number}
           </Link>{' '}
-          enregistrée.
+          {t.entry.recorded}
         </Notice>
       )}
       <Button type="submit" disabled={!complete || !name.trim() || create.isPending}>
-        Enregistrer
+        {t.common.save}
       </Button>
     </form>
   );

@@ -113,3 +113,8 @@ export function useCreateBooking() {
     },
   });
 }
+
+/** Requests waiting for an answer, kept up to date even without real time. */
+export function usePendingCount(): number | undefined {
+  return useBookings({ status: 'pending', per_page: 100 }, { background: true }).data?.meta.total;
+}

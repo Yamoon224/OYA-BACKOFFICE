@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BookingDetail } from '@/features/bookings/BookingDetail';
 import { BookingList } from '@/features/bookings/BookingList';
+import { LiveAlerts } from '@/features/bookings/LiveAlerts';
 import { ManualEntry } from '@/features/bookings/ManualEntry';
 import { PendingBoard } from '@/features/bookings/PendingBoard';
 import { Planning } from '@/features/bookings/Planning';
@@ -29,7 +30,12 @@ describe('reception board', () => {
 
   it('can be muted and says when nothing is waiting', async () => {
     answer('get', '/admin/bookings', paged([]));
-    const { user } = open(<PendingBoard />);
+    const { user } = open(
+      <>
+        <LiveAlerts />
+        <PendingBoard />
+      </>,
+    );
 
     expect(await screen.findByText('Aucune demande à traiter.')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Son : activé' }));
@@ -149,7 +155,7 @@ describe('live alerts', () => {
     });
     localStorage.setItem('alert-sound', 'off');
     answer('get', '/admin/bookings', paged([]));
-    open(<PendingBoard />);
+    open(<LiveAlerts />);
 
     expect(await screen.findByText('Temps réel actif')).toBeVisible();
     arrive({ establishmentId: 1, type: 'created', bookingId: 4, number: 'R-4' });

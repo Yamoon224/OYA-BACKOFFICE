@@ -9,6 +9,9 @@ import { ApiError } from '@/lib/api/client';
 import type { Role } from '@/lib/api/types';
 import { roleLabels } from '@/lib/labels';
 import { atLeast, useLogout, useUser } from '@/features/session/hooks';
+import { LiveAlerts } from '@/features/bookings/LiveAlerts';
+import { usePendingCount } from '@/features/bookings/hooks';
+import { fill, t } from '@/lib/i18n';
 
 const publicPaths = ['/connexion', '/mot-de-passe-oublie', '/reinitialiser'];
 
@@ -39,17 +42,17 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 
 const menu: { href: string; label: string; role: Role }[] = [
-  { href: '/', label: 'À traiter', role: 'agent' },
-  { href: '/reservations', label: 'Réservations', role: 'agent' },
-  { href: '/planning', label: 'Planning', role: 'agent' },
-  { href: '/saisie', label: 'Saisie', role: 'agent' },
-  { href: '/ressources', label: 'Ressources', role: 'manager' },
-  { href: '/fermetures', label: 'Fermetures', role: 'manager' },
-  { href: '/statistiques', label: 'Statistiques', role: 'manager' },
-  { href: '/etablissements', label: 'Établissements', role: 'manager' },
-  { href: '/utilisateurs', label: 'Utilisateurs', role: 'admin' },
-  { href: '/audit', label: 'Audit', role: 'admin' },
-  { href: '/parametres', label: 'Paramètres', role: 'admin' },
+  { href: '/', label: t.menu.pending, role: 'agent' },
+  { href: '/reservations', label: t.menu.bookings, role: 'agent' },
+  { href: '/planning', label: t.menu.planning, role: 'agent' },
+  { href: '/saisie', label: t.menu.entry, role: 'agent' },
+  { href: '/ressources', label: t.menu.resources, role: 'manager' },
+  { href: '/fermetures', label: t.menu.closures, role: 'manager' },
+  { href: '/statistiques', label: t.menu.reports, role: 'manager' },
+  { href: '/etablissements', label: t.menu.establishments, role: 'manager' },
+  { href: '/utilisateurs', label: t.menu.users, role: 'admin' },
+  { href: '/audit', label: t.menu.audit, role: 'admin' },
+  { href: '/parametres', label: t.menu.settings, role: 'admin' },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -67,17 +70,17 @@ export function Shell({ children }: { children: ReactNode }) {
   if (user.error) return <Notice tone="error">{user.error.message}</Notice>;
   if (!user.data) return <Loading />;
   if (!atLeast(user.data.role, 'agent')) {
-    return <Notice tone="error">Ce compte n’a pas accès au backoffice.</Notice>;
+    return <Notice tone="error">{t.menu.noAccess}</Notice>;
   }
 
   return (
     <div className="min-h-screen md:flex">
       <a href="#content" className="sr-only focus:not-sr-only focus:p-3">
-        Aller au contenu
+        {t.menu.skip}
       </a>
       <nav
         className="border-b border-muted/30 bg-surface p-2 md:w-56 md:border-r md:border-b-0"
-        aria-label="Menu principal"
+        aria-label={t.menu.label}
       >
         <ul className="flex gap-1 overflow-x-auto md:flex-col">
           {menu
@@ -92,6 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 ${current ? 'bg-primary text-on-primary' : ''}`}
                   >
                     {entry.label}
+                    {entry.href === '/' && <PendingBadge />}
                   </Link>
                 </li>
               );
@@ -102,12 +106,26 @@ export function Shell({ children }: { children: ReactNode }) {
           <p>{roleLabels[user.data.role]}</p>
         </div>
         <button type="button" className="min-h-11 px-3 underline" onClick={() => logout.mutate()}>
-          Déconnexion
+          {t.menu.signOut}
         </button>
       </nav>
       <main id="content" className="min-w-0 flex-1 p-4">
+        <LiveAlerts path={path} />
         {children}
       </main>
     </div>
+  );
+}
+
+function PendingBadge() {
+  const total = usePendingCount();
+  if (!total) return null;
+  return (
+    <span
+      className="ml-2 rounded-full bg-danger px-2 text-sm text-background"
+      aria-label={fill(t.alerts.toProcess, { count: total })}
+    >
+      {total}
+    </span>
   );
 }

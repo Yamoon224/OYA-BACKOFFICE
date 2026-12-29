@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { Providers, Shell } from '@/features/shell/Shell';
+import '@fontsource/fira-sans/400.css';
+import '@fontsource/fira-sans/500.css';
+import '@fontsource/fira-sans/700.css';
 import './globals.css';
 
 export const metadata: Metadata = { title: 'Backoffice', robots: { index: false, follow: false } };

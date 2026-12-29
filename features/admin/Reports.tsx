@@ -6,6 +6,7 @@ import { csvReportUrl } from '@/lib/api/client';
 import { addDays, formatPrice, today } from '@/lib/format';
 import { useEstablishments } from '@/features/catalog/hooks';
 import { useReport } from './hooks';
+import { t } from '@/lib/i18n';
 
 export function Reports() {
   const [to, setTo] = useState(() => today());
@@ -16,12 +17,16 @@ export function Reports() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Statistiques</h1>
+      <h1 className="text-2xl font-bold">{t.reports.title}</h1>
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Du" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <Field label="Au" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
-        <Select label="Établissement" value={establishment} onChange={(e) => setEstablishment(Number(e.target.value))}>
-          <option value={0}>Tous</option>
+        <Field label={t.reports.from} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Field label={t.reports.to} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        <Select
+          label={t.fields.establishment}
+          value={establishment}
+          onChange={(e) => setEstablishment(Number(e.target.value))}
+        >
+          <option value={0}>{t.common.all}</option>
           {establishments.data?.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
@@ -29,18 +34,18 @@ export function Reports() {
           ))}
         </Select>
         <a className={buttonClass('secondary')} href={csvReportUrl(from, to, establishment || undefined)}>
-          Exporter en CSV
+          {t.reports.export}
         </a>
       </div>
       {report.isLoading && <Loading />}
       {report.error && <Failure error={report.error} />}
-      {report.data?.length === 0 && <Empty>Aucune réservation sur la période.</Empty>}
+      {report.data?.length === 0 && <Empty>{t.reports.empty}</Empty>}
       {report.data && report.data.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label={t.reports.title} tabIndex={0}>
           <table className="w-full text-left">
             <thead>
               <tr className="border-b">
-                {['Ressource', 'Réservations', 'Annulations', 'Absences', 'Occupation', 'Recettes prévues'].map((h) => (
+                {t.reports.columns.map((h) => (
                   <th key={h} scope="col" className="p-2">
                     {h}
                   </th>

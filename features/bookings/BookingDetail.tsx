@@ -8,6 +8,7 @@ import { useResources } from '@/features/catalog/hooks';
 import { customer, PendingActions, ReasonForm, Status, When } from './components';
 import { useBooking, useBookingAction, type Action } from './hooks';
 import { PeriodPicker, type When as Period } from './PeriodPicker';
+import { t } from '@/lib/i18n';
 
 export function BookingDetail({ id }: { id: number }) {
   const booking = useBooking(id);
@@ -25,19 +26,19 @@ export function BookingDetail({ id }: { id: number }) {
       </div>
       <Card>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-muted">Client</dt>
+          <dt className="text-muted">{t.fields.client}</dt>
           <dd>{customer(b)}</dd>
-          <dt className="text-muted">Contact</dt>
+          <dt className="text-muted">{t.bookings.contact}</dt>
           <dd>{b.client_email ?? b.customer_phone ?? '-'}</dd>
-          <dt className="text-muted">Ressource</dt>
+          <dt className="text-muted">{t.fields.resource}</dt>
           <dd>{b.resource.name}</dd>
-          <dt className="text-muted">Date</dt>
+          <dt className="text-muted">{t.fields.date}</dt>
           <dd>
             <When booking={b} />
           </dd>
-          <dt className="text-muted">Personnes</dt>
+          <dt className="text-muted">{t.bookings.people}</dt>
           <dd>{b.party_size}</dd>
-          <dt className="text-muted">Prix</dt>
+          <dt className="text-muted">{t.fields.price}</dt>
           <dd>{formatPrice(b.price)}</dd>
         </dl>
       </Card>
@@ -60,22 +61,22 @@ function Actions({ booking, started }: { booking: Booking; started: boolean }) {
       <div className="flex flex-wrap gap-2">
         {booking.status === 'confirmed' && started && (
           <>
-            <Button onClick={() => run({ type: 'complete' })}>Terminée</Button>
+            <Button onClick={() => run({ type: 'complete' })}>{t.bookings.complete}</Button>
             <Button variant="secondary" onClick={() => run({ type: 'no-show' })}>
-              Client absent
+              {t.bookings.noShow}
             </Button>
           </>
         )}
         <Button variant="secondary" onClick={() => setPanel('reschedule')}>
-          Reporter
+          {t.bookings.reschedule}
         </Button>
         <Button variant="secondary" onClick={() => setPanel('cancel')}>
-          Annuler la réservation
+          {t.bookings.cancel}
         </Button>
       </div>
       {panel === 'cancel' && (
         <ReasonForm
-          label="Annuler la réservation"
+          label={t.bookings.cancel}
           onSubmit={(reason) => run({ type: 'cancel', reason })}
           onCancel={() => setPanel('none')}
         />
@@ -109,9 +110,9 @@ function Reschedule({ booking, onSubmit }: { booking: Booking; onSubmit: (when: 
         value={when}
         onChange={setWhen}
       />
-      <Field label="Motif" value={reason} onChange={(e) => setReason(e.target.value)} required />
+      <Field label={t.fields.reason} value={reason} onChange={(e) => setReason(e.target.value)} required />
       <Button disabled={!complete || !reason.trim()} onClick={() => onSubmit(when, reason.trim())}>
-        Enregistrer le report
+        {t.bookings.saveReschedule}
       </Button>
     </Card>
   );

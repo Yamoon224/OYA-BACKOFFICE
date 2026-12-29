@@ -5,6 +5,7 @@ import { Button, Card, Failure, Field, Loading, Notice } from '@/components/ui';
 import type { Establishment } from '@/lib/api/types';
 import { atLeast, useUser } from '@/features/session/hooks';
 import { useEstablishments, useSaveEstablishment } from './hooks';
+import { t } from '@/lib/i18n';
 
 export function Establishments() {
   const list = useEstablishments();
@@ -13,7 +14,7 @@ export function Establishments() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">Établissements</h1>
+      <h1 className="text-2xl font-bold">{t.establishments.title}</h1>
       {list.isPending && <Loading />}
       {list.error && <Failure error={list.error} />}
       {list.data?.map((e) => (
@@ -23,7 +24,7 @@ export function Establishments() {
         (adding ? (
           <Form done={() => setAdding(false)} />
         ) : (
-          <Button onClick={() => setAdding(true)}>Ajouter un établissement</Button>
+          <Button onClick={() => setAdding(true)}>{t.establishments.add}</Button>
         ))}
     </div>
   );
@@ -53,21 +54,21 @@ function Form({ establishment, done }: { establishment?: Establishment; done?: (
           );
         }}
       >
-        <Field label="Nom" name="name" defaultValue={establishment?.name} required />
+        <Field label={t.fields.name} name="name" defaultValue={establishment?.name} required />
         <Field
-          label="Fuseau horaire"
+          label={t.establishments.timezone}
           name="timezone"
           defaultValue={establishment?.timezone ?? 'Africa/Abidjan'}
           required
         />
-        <Field label="Adresse" name="address" defaultValue={establishment?.address ?? ''} />
-        <Field label="E-mail" name="email" type="email" defaultValue={establishment?.email ?? ''} />
-        <Field label="Téléphone" name="phone" type="tel" defaultValue={establishment?.phone ?? ''} />
+        <Field label={t.establishments.address} name="address" defaultValue={establishment?.address ?? ''} />
+        <Field label={t.establishments.email} name="email" type="email" defaultValue={establishment?.email ?? ''} />
+        <Field label={t.fields.phone} name="phone" type="tel" defaultValue={establishment?.phone ?? ''} />
         <div className="space-y-2 sm:col-span-2">
           {save.error && <Notice tone="error">{save.error.message}</Notice>}
-          {save.isSuccess && <Notice tone="success">Enregistré.</Notice>}
+          {save.isSuccess && <Notice tone="success">{t.common.saved}</Notice>}
           <Button type="submit" disabled={save.isPending}>
-            Enregistrer
+            {t.common.save}
           </Button>
         </div>
       </form>

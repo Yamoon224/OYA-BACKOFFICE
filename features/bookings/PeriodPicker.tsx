@@ -3,6 +3,7 @@
 import { Field, Loading, Notice, Failure } from '@/components/ui';
 import { formatTime, today } from '@/lib/format';
 import { useAvailability } from './hooks';
+import { t } from '@/lib/i18n';
 
 export interface When {
   starts_at?: string;
@@ -36,7 +37,7 @@ export function PeriodPicker({
     return (
       <div className="flex flex-wrap gap-3">
         <Field
-          label="Arrivée"
+          label={t.entry.arrival}
           type="date"
           min={today(timeZone)}
           value={value.start_date ?? ''}
@@ -44,7 +45,7 @@ export function PeriodPicker({
           required
         />
         <Field
-          label="Départ"
+          label={t.entry.departure}
           type="date"
           min={value.start_date}
           value={value.end_date ?? ''}
@@ -58,7 +59,7 @@ export function PeriodPicker({
   return (
     <div className="space-y-2">
       <Field
-        label="Date"
+        label={t.fields.date}
         type="date"
         min={today(timeZone)}
         value={date}
@@ -69,7 +70,7 @@ export function PeriodPicker({
       />
       {slots.isLoading && <Loading />}
       {slots.error && <Failure error={slots.error} />}
-      {slots.data?.length === 0 && <Notice>Aucun créneau ce jour-là.</Notice>}
+      {slots.data?.length === 0 && <Notice>{t.entry.noSlot}</Notice>}
       <div className="flex flex-wrap gap-2">
         {slots.data?.map((slot) => (
           <button
@@ -78,7 +79,7 @@ export function PeriodPicker({
             // Staff may book inside the minimum notice, which the public calendar shows as taken.
             aria-pressed={value.starts_at === slot.starts_at}
             onClick={() => onChange({ starts_at: slot.starts_at })}
-            className={`min-h-11 rounded-md border px-3 ${value.starts_at === slot.starts_at ? 'bg-accent text-on-accent' : ''} ${slot.available ? '' : 'line-through opacity-60'}`}
+            className={`min-h-11 rounded-md border px-3 ${value.starts_at === slot.starts_at ? 'bg-accent text-on-accent' : ''} ${slot.available ? '' : 'line-through text-muted'}`}
           >
             {formatTime(slot.starts_at, timeZone)}
           </button>

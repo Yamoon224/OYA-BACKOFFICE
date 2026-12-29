@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Button, Card, Failure, Field, Notice } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { useLogin, usePasswordReset, useTwoFactor, useUser } from './hooks';
+import { fill, t } from '@/lib/i18n';
 
 const text = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) ?? '');
 
@@ -20,7 +21,7 @@ export function Login() {
 
   return (
     <Card className="mx-auto max-w-sm">
-      <h1 className="mb-4 text-xl font-bold">Backoffice</h1>
+      <h1 className="mb-4 text-xl font-bold">{t.session.brand}</h1>
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -38,24 +39,24 @@ export function Login() {
         }}
       >
         {login.error && <Notice tone="error">{login.error.message}</Notice>}
-        <Field label="Adresse e-mail" name="email" type="email" autoComplete="username" required />
-        <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
+        <Field label={t.fields.email} name="email" type="email" autoComplete="username" required />
+        <Field label={t.fields.password} name="password" type="password" autoComplete="current-password" required />
         {codeStep && (
           <Field
-            label="Code de vérification"
+            label={t.session.code}
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
-            hint="Ou un code de secours."
+            hint={t.session.backupHint}
             required
             autoFocus
           />
         )}
         <Button type="submit" className="w-full" disabled={login.isPending}>
-          Se connecter
+          {t.session.signIn}
         </Button>
         <Link className="underline" href="/mot-de-passe-oublie">
-          Mot de passe oublié ?
+          {t.session.forgot}
         </Link>
       </form>
     </Card>
@@ -75,32 +76,32 @@ export function TwoFactorSetup() {
   if (confirm.data) {
     return (
       <Card className="mx-auto max-w-md space-y-3">
-        <h1 className="text-xl font-bold">Codes de secours</h1>
-        <p>Conservez-les en lieu sûr. Ils ne seront plus affichés.</p>
+        <h1 className="text-xl font-bold">{t.session.backupTitle}</h1>
+        <p>{t.session.keepSafe}</p>
         <ul className="grid grid-cols-2 gap-1 font-mono">
           {confirm.data.recovery_codes.map((code) => (
             <li key={code}>{code}</li>
           ))}
         </ul>
         <Link className="underline" href="/">
-          Continuer
+          {t.session.continue}
         </Link>
       </Card>
     );
   }
 
   if (user.data?.two_factor_enabled) {
-    return <Notice tone="success">La double authentification est active sur ce compte.</Notice>;
+    return <Notice tone="success">{t.session.twoFactorActive}</Notice>;
   }
 
   return (
     <Card className="mx-auto max-w-md space-y-3">
-      <h1 className="text-xl font-bold">Double authentification</h1>
-      <p>Elle est obligatoire. Utilisez une application d’authentification sur votre téléphone.</p>
+      <h1 className="text-xl font-bold">{t.session.twoFactorTitle}</h1>
+      <p>{t.session.twoFactorIntro}</p>
       {setup.error && <Failure error={setup.error} />}
       {!setup.data ? (
         <Button onClick={() => setup.mutate()} disabled={setup.isPending}>
-          Commencer
+          {t.session.start}
         </Button>
       ) : (
         <form
@@ -111,12 +112,12 @@ export function TwoFactorSetup() {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {qr && <img src={qr} alt="QR code à scanner avec l’application" className="mx-auto size-48" />}
-          <p className="break-all text-sm">Saisie manuelle : {setup.data.secret}</p>
+          {qr && <img src={qr} alt={t.session.qr} className="mx-auto size-48" />}
+          <p className="break-all text-sm">{fill(t.session.manual, { secret: setup.data.secret })}</p>
           {confirm.error && <Notice tone="error">{confirm.error.message}</Notice>}
-          <Field label="Code à 6 chiffres" name="code" inputMode="numeric" autoComplete="one-time-code" required />
+          <Field label={t.session.sixDigits} name="code" inputMode="numeric" autoComplete="one-time-code" required />
           <Button type="submit" disabled={confirm.isPending}>
-            Activer
+            {t.session.activate}
           </Button>
         </form>
       )}
@@ -130,7 +131,7 @@ export function ForgotPassword() {
   return (
     <Card className="mx-auto max-w-sm">
       {forgot.isSuccess ? (
-        <Notice tone="success">Si un compte existe pour cette adresse, un lien vient de lui être envoyé.</Notice>
+        <Notice tone="success">{t.session.resetSent}</Notice>
       ) : (
         <form
           className="space-y-4"
@@ -140,9 +141,9 @@ export function ForgotPassword() {
           }}
         >
           {forgot.error && <Notice tone="error">{forgot.error.message}</Notice>}
-          <Field label="Adresse e-mail" name="email" type="email" required />
+          <Field label={t.fields.email} name="email" type="email" required />
           <Button type="submit" disabled={forgot.isPending}>
-            Envoyer le lien
+            {t.session.sendLink}
           </Button>
         </form>
       )}
@@ -158,9 +159,9 @@ export function ResetPassword() {
     <Card className="mx-auto max-w-sm">
       {reset.isSuccess ? (
         <Notice tone="success">
-          Mot de passe enregistré.{' '}
+          {t.session.passwordSaved}{' '}
           <Link className="underline" href="/connexion">
-            Se connecter
+            {t.session.signIn}
           </Link>
         </Notice>
       ) : (
@@ -177,15 +178,15 @@ export function ResetPassword() {
         >
           {reset.error && <Notice tone="error">{reset.error.message}</Notice>}
           <Field
-            label="Nouveau mot de passe"
+            label={t.session.newPassword}
             name="password"
             type="password"
             minLength={12}
-            hint="12 caractères minimum."
+            hint={t.session.passwordHint}
             required
           />
           <Button type="submit" disabled={reset.isPending}>
-            Enregistrer
+            {t.common.save}
           </Button>
         </form>
       )}

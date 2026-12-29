@@ -7,8 +7,9 @@ import type { Booking } from '@/lib/api/types';
 import { formatDate, formatTime } from '@/lib/format';
 import { statusLabels } from '@/lib/labels';
 import { useBookingAction, type Action } from './hooks';
+import { fill, t } from '@/lib/i18n';
 
-export const customer = (b: Booking) => b.client_name ?? b.customer_name ?? 'Client';
+export const customer = (b: Booking) => b.client_name ?? b.customer_name ?? t.fields.client;
 
 export function Status({ booking }: { booking: Booking }) {
   return <span className="rounded-full border px-3 text-sm whitespace-nowrap">{statusLabels[booking.status]}</span>;
@@ -42,7 +43,7 @@ export function ReasonForm({
       }}
     >
       <Field
-        label="Motif (transmis au client)"
+        label={t.bookings.reasonForClient}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         maxLength={500}
@@ -53,7 +54,7 @@ export function ReasonForm({
         {label}
       </Button>
       <Button variant="secondary" onClick={onCancel}>
-        Retour
+        {t.common.back}
       </Button>
     </form>
   );
@@ -70,17 +71,17 @@ export function PendingActions({ booking }: { booking: Booking }) {
       {act.error && <Notice tone="error">{act.error.message}</Notice>}
       {refusing ? (
         <ReasonForm
-          label="Refuser"
+          label={t.bookings.refuse}
           onSubmit={(reason) => run({ type: 'reject', reason })}
           onCancel={() => setRefusing(false)}
         />
       ) : (
         <div className="flex gap-2">
           <Button disabled={act.isPending} onClick={() => run({ type: 'confirm' })}>
-            Confirmer
+            {t.bookings.confirm}
           </Button>
           <Button variant="secondary" onClick={() => setRefusing(true)}>
-            Refuser
+            {t.bookings.refuse}
           </Button>
         </div>
       )}
@@ -98,5 +99,7 @@ export function BookingLink({ booking }: { booking: Booking }) {
 
 export function expiresIn(iso: string, now: number): string {
   const minutes = Math.max(0, Math.round((Date.parse(iso) - now) / 60_000));
-  return minutes >= 60 ? `expire dans ${Math.floor(minutes / 60)} h` : `expire dans ${minutes} min`;
+  return minutes >= 60
+    ? fill(t.pending.expiresHours, { count: Math.floor(minutes / 60) })
+    : fill(t.pending.expiresMinutes, { count: minutes });
 }

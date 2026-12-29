@@ -5,6 +5,7 @@ import { Button, Card, Empty, Failure, Field, Loading, Notice, Select } from '@/
 import { formatDate, formatTime, zonedToIso } from '@/lib/format';
 import { useEstablishments, useResources } from '@/features/catalog/hooks';
 import { affectedBookings, useClosures, useCreateClosure, useDeleteClosure, type NewClosure } from './hooks';
+import { fill, t } from '@/lib/i18n';
 
 export function Closures() {
   const closures = useClosures();
@@ -19,13 +20,13 @@ export function Closures() {
   const label = (establishmentId: number, resourceId: number | null) =>
     resourceId
       ? resources.data?.find((r) => r.id === resourceId)?.name
-      : `Tout ${establishments.data?.find((e) => e.id === establishmentId)?.name}`;
+      : fill(t.closures.whole, { name: establishments.data?.find((e) => e.id === establishmentId)?.name ?? '' });
 
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">Fermetures exceptionnelles</h1>
+      <h1 className="text-2xl font-bold">{t.closures.title}</h1>
       <NewClosureForm />
-      {closures.data.length === 0 && <Empty>Aucune fermeture à venir.</Empty>}
+      {closures.data.length === 0 && <Empty>{t.closures.empty}</Empty>}
       <ul className="space-y-2">
         {closures.data.map((c) => (
           <li key={c.id}>
@@ -40,7 +41,7 @@ export function Closures() {
                 {c.reason && <p className="text-muted">{c.reason}</p>}
               </div>
               <Button variant="secondary" onClick={() => remove.mutate(c.id)}>
-                Supprimer
+                {t.common.remove_definitely}
               </Button>
             </Card>
           </li>
@@ -82,7 +83,7 @@ function NewClosureForm() {
         }}
       >
         <Select
-          label="Établissement"
+          label={t.fields.establishment}
           value={establishment.id}
           onChange={(e) => setEstablishmentId(Number(e.target.value))}
         >
@@ -92,8 +93,8 @@ function NewClosureForm() {
             </option>
           ))}
         </Select>
-        <Select label="Ressource" name="resource">
-          <option value="">Tout l’établissement</option>
+        <Select label={t.fields.resource} name="resource">
+          <option value="">{t.closures.wholeEstablishment}</option>
           {resources.data
             ?.filter((r) => r.establishment_id === establishment.id)
             .map((r) => (
@@ -102,12 +103,12 @@ function NewClosureForm() {
               </option>
             ))}
         </Select>
-        <Field label="Début" name="from" type="datetime-local" required />
-        <Field label="Fin" name="to" type="datetime-local" required />
-        <Field label="Motif" name="reason" />
+        <Field label={t.closures.start} name="from" type="datetime-local" required />
+        <Field label={t.closures.end} name="to" type="datetime-local" required />
+        <Field label={t.fields.reason} name="reason" />
         <div className="self-end">
           <Button type="submit" disabled={create.isPending}>
-            Fermer
+            {t.closures.submit}
           </Button>
         </div>
       </form>
@@ -127,14 +128,13 @@ function NewClosureForm() {
             ))}
           </ul>
           <Button variant="danger" onClick={() => create.mutate({ ...pending, acknowledge: true })}>
-            Fermer quand même
+            {t.closures.anyway}
           </Button>
         </Notice>
       )}
       {create.data && (
         <Notice tone="success">
-          Fermeture enregistrée.{' '}
-          {create.data.data.affected.length > 0 && 'Pensez à traiter les réservations concernées.'}
+          {t.closures.recorded} {create.data.data.affected.length > 0 && t.closures.affected}
         </Notice>
       )}
     </Card>

@@ -5,6 +5,8 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
   const dev = process.env.NODE_ENV === 'development';
+  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  const monitoring = dsn ? ` ${new URL(dsn).origin}` : '';
   const reverb = `${process.env.NEXT_PUBLIC_REVERB_SCHEME === 'https' ? 'wss' : 'ws'}://${process.env.NEXT_PUBLIC_REVERB_HOST ?? 'localhost'}:${process.env.NEXT_PUBLIC_REVERB_PORT ?? '8080'}`;
 
   const csp = [
@@ -12,7 +14,7 @@ export function proxy(request: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${api}`,
-    `connect-src 'self' ${api} ${reverb}${dev ? ' ws:' : ''}`,
+    `connect-src 'self' ${api} ${reverb}${dev ? ' ws:' : ''}${monitoring}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
