@@ -48,7 +48,7 @@ export function useLiveAlerts() {
   useEffect(
     () =>
       listenForAlerts(
-        ids ? ids.split(',').map(Number) : [],
+        ids ? ids.split(',') : [],
         (alert) => {
           void client.invalidateQueries({ queryKey: ['bookings'] });
           if (alert.type === 'created') {

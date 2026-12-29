@@ -75,7 +75,7 @@ export async function unwrap<T>(call: Promise<{ data?: T; error?: unknown; respo
 }
 
 /** Multipart upload, which the typed client does not serialise. */
-export async function uploadPhoto(resourceId: number, file: File): Promise<void> {
+export async function uploadPhoto(resourceId: string, file: File): Promise<void> {
   const body = new FormData();
   body.append('photo', file);
   await unwrap(
@@ -93,7 +93,7 @@ export interface ViewUpload {
   file: File;
 }
 
-export async function uploadView(resourceId: number, { kind, label, file }: ViewUpload): Promise<void> {
+export async function uploadView(resourceId: string, { kind, label, file }: ViewUpload): Promise<void> {
   const body = new FormData();
   body.append('kind', kind);
   if (label) body.append('label', label);
@@ -124,7 +124,7 @@ export async function authorizeChannel(socketId: string, channel: string): Promi
   return (await response.json()) as { auth: string };
 }
 
-export function csvReportUrl(from: string, to: string, establishmentId?: number): string {
+export function csvReportUrl(from: string, to: string, establishmentId?: string): string {
   const query = new URLSearchParams({ from, to, format: 'csv' });
   if (establishmentId) query.set('establishment_id', String(establishmentId));
   return `${API_URL}/api/v1/admin/reports/occupancy?${query}`;

@@ -17,7 +17,7 @@ import {
 } from './hooks';
 import { fill, t } from '@/lib/i18n';
 
-export function ResourceEditor({ id }: { id?: number }) {
+export function ResourceEditor({ id }: { id?: string }) {
   const resources = useResources();
   const establishments = useEstablishments();
 
@@ -52,7 +52,7 @@ function Details({
   establishments,
 }: {
   resource?: AdminResource;
-  establishments: { id: number; name: string }[];
+  establishments: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const save = useSaveResource();
@@ -77,7 +77,7 @@ function Details({
           published: resource.published,
         }
       : {
-          establishment_id: establishments[0]?.id ?? 0,
+          establishment_id: establishments[0]?.id ?? '',
           name: '',
           type: 'room',
           description: '',
@@ -120,7 +120,7 @@ function Details({
           label={t.fields.establishment}
           value={input.establishment_id}
           disabled={!!resource}
-          onChange={(e) => set('establishment_id', Number(e.target.value))}
+          onChange={(e) => set('establishment_id', e.target.value)}
         >
           {establishments.map((e) => (
             <option key={e.id} value={e.id}>
@@ -257,7 +257,7 @@ function Views({ resource }: { resource: AdminResource }) {
   );
 }
 
-function Schedule({ resourceId }: { resourceId: number }) {
+function Schedule({ resourceId }: { resourceId: string }) {
   const schedule = useSchedule(resourceId);
 
   if (schedule.isPending) return <Loading />;
@@ -266,7 +266,7 @@ function Schedule({ resourceId }: { resourceId: number }) {
   return <ScheduleForm resourceId={resourceId} initial={schedule.data} />;
 }
 
-function ScheduleForm({ resourceId, initial }: { resourceId: number; initial: Window[] }) {
+function ScheduleForm({ resourceId, initial }: { resourceId: string; initial: Window[] }) {
   const save = useSaveSchedule(resourceId);
   const [windows, setWindows] = useState(initial);
   const change = (index: number, patch: Partial<Window>) =>

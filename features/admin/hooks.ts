@@ -9,8 +9,8 @@ export function useClosures() {
 }
 
 export interface NewClosure {
-  establishment_id: number;
-  resource_id: number | null;
+  establishment_id: string;
+  resource_id: string | null;
   starts_at: string;
   ends_at: string;
   reason: string | null;
@@ -34,7 +34,7 @@ export function affectedBookings(error: unknown): AffectedBooking[] | null {
 export function useDeleteClosure() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => unwrap(api.DELETE('/admin/closures/{id}', { params: { path: { id } } })),
+    mutationFn: (id: string) => unwrap(api.DELETE('/admin/closures/{id}', { params: { path: { id } } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ['closures'] }),
   });
 }
@@ -50,11 +50,11 @@ export function useSaveStaff() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: {
-      id?: number;
+      id?: string;
       name: string;
       email: string;
       role: Exclude<Role, 'client'>;
-      establishment_ids: number[];
+      establishment_ids: string[];
       disabled: boolean;
     }) => {
       const { id, name, email, disabled, ...access } = input;
@@ -68,7 +68,7 @@ export function useSaveStaff() {
   });
 }
 
-export function useReport(from: string, to: string, establishmentId?: number) {
+export function useReport(from: string, to: string, establishmentId?: string) {
   return useQuery({
     queryKey: ['report', from, to, establishmentId],
     enabled: from !== '' && to >= from,

@@ -6,8 +6,8 @@ import type { BookingStatus } from '@/lib/api/types';
 
 export interface Filters {
   status?: BookingStatus;
-  establishment_id?: number;
-  resource_id?: number;
+  establishment_id?: string;
+  resource_id?: string;
   from?: string;
   to?: string;
   search?: string;
@@ -31,7 +31,7 @@ export function useBookings(filters: Filters, options: { background?: boolean } 
   });
 }
 
-export function useBooking(id: number) {
+export function useBooking(id: string) {
   return useQuery({
     queryKey: ['booking', id],
     queryFn: async () => (await unwrap(api.GET('/admin/bookings/{id}', { params: { path: { id } } }))).data,
@@ -46,7 +46,7 @@ export type Action =
 export function useBookingAction() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, action }: { id: number; action: Action }) => {
+    mutationFn: ({ id, action }: { id: string; action: Action }) => {
       const params = { path: { id } };
       switch (action.type) {
         case 'confirm':
@@ -75,10 +75,10 @@ export function useBookingAction() {
   });
 }
 
-export function useAvailability(resourceId: number, date: string, partySize: number) {
+export function useAvailability(resourceId: string, date: string, partySize: number) {
   return useQuery({
     queryKey: ['availability', resourceId, date, partySize],
-    enabled: resourceId > 0 && date !== '',
+    enabled: resourceId !== '' && date !== '',
     staleTime: 0,
     queryFn: async () =>
       (
@@ -99,7 +99,7 @@ export function useCreateBooking() {
       ...body
     }: {
       key: string;
-      resource_id: number;
+      resource_id: string;
       party_size: number;
       customer_name: string;
       customer_phone?: string;

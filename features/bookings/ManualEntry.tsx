@@ -13,7 +13,7 @@ import { t } from '@/lib/i18n';
 export function ManualEntry() {
   const resources = useResources();
   const create = useCreateBooking();
-  const [resourceId, setResourceId] = useState(0);
+  const [resourceId, setResourceId] = useState('');
   const [partySize, setPartySize] = useState(1);
   const [date, setDate] = useState(() => today());
   const [when, setWhen] = useState<When>({});
@@ -60,7 +60,7 @@ export function ManualEntry() {
         label={t.fields.resource}
         value={resource.id}
         onChange={(e) => {
-          setResourceId(Number(e.target.value));
+          setResourceId(e.target.value);
           setWhen({});
           change();
         }}

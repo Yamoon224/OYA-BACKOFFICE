@@ -24,7 +24,7 @@ describe('catalogue', () => {
   });
 
   it('creates a resource', async () => {
-    answer('post', '/admin/resources', { data: { ...resource, id: 4 } }, 201);
+    answer('post', '/admin/resources', { data: { ...resource, id: '4' } }, 201);
     const { user } = open(<ResourceEditor />);
 
     await user.type(await screen.findByLabelText('Nom'), 'Bureau');
@@ -43,7 +43,7 @@ describe('catalogue', () => {
     answer('put', '/admin/resources/3/schedule', { data: [] });
     answer('delete', '/admin/resources/3/photos/5', null, 204);
     answer('post', '/admin/resources/3/photos', { data: resource }, 201);
-    const { user } = open(<ResourceEditor id={3} />);
+    const { user } = open(<ResourceEditor id="3" />);
 
     await user.click((await screen.findAllByRole('button', { name: 'Enregistrer' }))[0]!);
     await user.click(screen.getByRole('button', { name: 'Retirer' }));
@@ -76,8 +76,8 @@ describe('catalogue', () => {
 
 describe('closures', () => {
   const closure = {
-    id: 2,
-    establishment_id: 1,
+    id: '2',
+    establishment_id: '1',
     resource_id: null,
     starts_at: '2030-01-01T00:00:00+00:00',
     ends_at: '2030-01-02T00:00:00+00:00',
@@ -95,7 +95,7 @@ describe('closures', () => {
         code: 'closure_has_bookings',
         affected: [
           {
-            id: 1,
+            id: '1',
             number: 'R-1',
             resource_name: 'Salle Baobab',
             starts_at: '2030-01-05T09:00:00+00:00',
@@ -124,7 +124,7 @@ describe('closures', () => {
 
 describe('administration', () => {
   it('invites and disables staff', async () => {
-    const other = { ...account, id: 2, name: 'Koffi', role: 'agent', two_factor_enabled: false };
+    const other = { ...account, id: '2', name: 'Koffi', role: 'agent', two_factor_enabled: false };
     answer('get', '/admin/users', paged([other], 1, 2));
     answer('post', '/admin/users', { user: other }, 201);
     answer('patch', '/admin/users/2', { user: other });
@@ -135,7 +135,7 @@ describe('administration', () => {
     await user.type(screen.getByLabelText(/Adresse e-mail/), 'mariam@example.com');
     await user.click(await screen.findByLabelText('Espace Démo'));
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    await waitFor(() => expect(call('POST', '/admin/users')?.body).toMatchObject({ establishment_ids: [1] }));
+    await waitFor(() => expect(call('POST', '/admin/users')?.body).toMatchObject({ establishment_ids: ['1'] }));
 
     await user.click(await screen.findByRole('button', { name: 'Modifier' }));
     await user.click(screen.getByLabelText('Compte désactivé'));
@@ -148,9 +148,9 @@ describe('administration', () => {
     answer('get', '/admin/reports/occupancy', {
       data: [
         {
-          resource_id: 3,
+          resource_id: '3',
           resource_name: 'Salle Baobab',
-          establishment_id: 1,
+          establishment_id: '1',
           bookings: 4,
           cancelled: 1,
           no_show: 0,
@@ -180,11 +180,11 @@ describe('administration', () => {
       paged(
         [
           {
-            id: 1,
+            id: '1',
             actor_id: null,
             action: 'booking.expired',
             subject_type: 'booking',
-            subject_id: 4,
+            subject_id: '4',
             context: null,
             ip_address: null,
             created_at: '2030-01-01 10:00:00',

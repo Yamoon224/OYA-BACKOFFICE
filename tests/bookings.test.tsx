@@ -14,9 +14,9 @@ beforeEach(() => catalogue());
 
 describe('reception board', () => {
   it('confirms, or refuses with a reason', async () => {
-    answer('get', '/admin/bookings', paged([booking(1)]));
-    answer('post', '/admin/bookings/1/confirm', { data: booking(1, 'confirmed') });
-    answer('post', '/admin/bookings/1/reject', { data: booking(1, 'rejected') });
+    answer('get', '/admin/bookings', paged([booking('1')]));
+    answer('post', '/admin/bookings/1/confirm', { data: booking('1', 'confirmed') });
+    answer('post', '/admin/bookings/1/reject', { data: booking('1', 'rejected') });
     const { user } = open(<PendingBoard />);
 
     await user.click(await screen.findByRole('button', { name: 'Confirmer' }));
@@ -46,7 +46,7 @@ describe('reception board', () => {
 
 describe('list and planning', () => {
   it('filters and pages the bookings', async () => {
-    answer('get', '/admin/bookings', paged([booking(1)], 1, 3));
+    answer('get', '/admin/bookings', paged([booking('1')], 1, 3));
     const { user } = open(<BookingList />);
 
     expect(await screen.findByRole('cell', { name: 'Awa Koné' })).toBeVisible();
@@ -62,7 +62,7 @@ describe('list and planning', () => {
   });
 
   it('shows the day and the week of each resource', async () => {
-    answer('get', '/admin/bookings', paged([booking(1, 'confirmed'), booking(2, 'cancelled', '11')]));
+    answer('get', '/admin/bookings', paged([booking('1', 'confirmed'), booking('2', 'cancelled', '11')]));
     const { user } = open(<Planning />);
 
     expect(await screen.findByRole('link', { name: /09:00 Awa Koné/ })).toHaveAttribute('href', '/reservations/1');
@@ -77,9 +77,9 @@ describe('list and planning', () => {
 
 describe('one booking', () => {
   it('cancels with a reason', async () => {
-    answer('get', '/admin/bookings/1', { data: booking(1, 'confirmed') });
-    answer('post', '/admin/bookings/1/cancel', { data: booking(1, 'cancelled') });
-    const { user } = open(<BookingDetail id={1} />);
+    answer('get', '/admin/bookings/1', { data: booking('1', 'confirmed') });
+    answer('post', '/admin/bookings/1/cancel', { data: booking('1', 'cancelled') });
+    const { user } = open(<BookingDetail id="1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Annuler la réservation' }));
     await user.type(screen.getByLabelText('Motif (transmis au client)'), 'Panne');
@@ -90,12 +90,12 @@ describe('one booking', () => {
 
   it('marks a started booking and reschedules it', async () => {
     answer('get', '/admin/bookings/1', {
-      data: { ...booking(1, 'confirmed'), starts_at: '2020-01-01T09:00:00+00:00' },
+      data: { ...booking('1', 'confirmed'), starts_at: '2020-01-01T09:00:00+00:00' },
     });
-    answer('post', '/admin/bookings/1/no-show', { data: booking(1, 'no_show') });
-    answer('post', '/admin/bookings/1/reschedule', { data: booking(1, 'confirmed') });
+    answer('post', '/admin/bookings/1/no-show', { data: booking('1', 'no_show') });
+    answer('post', '/admin/bookings/1/reschedule', { data: booking('1', 'confirmed') });
     answer('get', '/resources/3/availability', { data: [slot] });
-    const { user } = open(<BookingDetail id={1} />);
+    const { user } = open(<BookingDetail id="1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Client absent' }));
     await waitFor(() => expect(post('/admin/bookings/1/no-show')).toBeDefined());
@@ -112,7 +112,7 @@ describe('one booking', () => {
 
   it('records a phone booking', async () => {
     answer('get', '/resources/3/availability', { data: [slot] });
-    answer('post', '/admin/bookings', { data: booking(9, 'confirmed') }, 201);
+    answer('post', '/admin/bookings', { data: booking('9', 'confirmed') }, 201);
     const { user } = open(<ManualEntry />);
 
     await user.click(await screen.findByRole('button', { name: '14:00' }));
@@ -127,7 +127,7 @@ describe('one booking', () => {
   it('takes arrival and departure for resources booked by the day', async () => {
     answer('get', '/admin/resources', {
       data: [
-        { ...{ id: 3, mode: 'period', capacity: 2 }, name: 'Chambre', establishment: { name: 'E', timezone: 'UTC' } },
+        { ...{ id: '3', mode: 'period', capacity: 2 }, name: 'Chambre', establishment: { name: 'E', timezone: 'UTC' } },
       ],
     });
     answer('post', '/admin/bookings', { title: 'Indisponible', code: 'slot_unavailable' }, 409);
@@ -158,7 +158,7 @@ describe('live alerts', () => {
     open(<LiveAlerts />);
 
     expect(await screen.findByText('Temps réel actif')).toBeVisible();
-    arrive({ establishmentId: 1, type: 'created', bookingId: 4, number: 'R-4' });
+    arrive({ establishmentId: '1', type: 'created', bookingId: '4', number: 'R-4' });
     expect(await screen.findByText('Nouvelle réservation R-4')).toBeVisible();
   });
 });

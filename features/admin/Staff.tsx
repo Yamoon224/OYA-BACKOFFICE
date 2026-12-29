@@ -85,7 +85,7 @@ function StaffForm({ user, done }: { user?: User; done: () => void }) {
               name: String(data.get('name') ?? ''),
               email: String(data.get('email') ?? ''),
               role: String(data.get('role')) as Exclude<Role, 'client'>,
-              establishment_ids: data.getAll('establishments').map(Number),
+              establishment_ids: data.getAll('establishments').map(String),
               disabled: data.get('disabled') === 'on',
             },
             { onSuccess: done },

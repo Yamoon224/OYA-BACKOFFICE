@@ -11,7 +11,7 @@ import { t } from '@/lib/i18n';
 export function Reports() {
   const [to, setTo] = useState(() => today());
   const [from, setFrom] = useState(() => addDays(today(), -29));
-  const [establishment, setEstablishment] = useState(0);
+  const [establishment, setEstablishment] = useState('');
   const establishments = useEstablishments();
   const report = useReport(from, to, establishment || undefined);
 
@@ -24,9 +24,9 @@ export function Reports() {
         <Select
           label={t.fields.establishment}
           value={establishment}
-          onChange={(e) => setEstablishment(Number(e.target.value))}
+          onChange={(e) => setEstablishment(e.target.value)}
         >
-          <option value={0}>{t.common.all}</option>
+          <option value="">{t.common.all}</option>
           {establishments.data?.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}

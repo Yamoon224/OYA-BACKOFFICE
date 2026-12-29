@@ -25,7 +25,7 @@ export function occupies(b: Booking, day: string): boolean {
 export function Planning() {
   const [view, setView] = useState<'day' | 'week'>('day');
   const [date, setDate] = useState(() => today());
-  const [resourceId, setResourceId] = useState(0);
+  const [resourceId, setResourceId] = useState('');
   const days = Array.from({ length: view === 'day' ? 1 : 7 }, (_, i) => addDays(date, i));
   const resources = useResources();
   // One day of margin on each side covers every timezone; rows are then filtered locally.
@@ -54,8 +54,8 @@ export function Planning() {
           <option value="day">{t.planning.day}</option>
           <option value="week">{t.planning.week}</option>
         </Select>
-        <Select label={t.fields.resource} value={resourceId} onChange={(e) => setResourceId(Number(e.target.value))}>
-          <option value={0}>{t.common.allFeminine}</option>
+        <Select label={t.fields.resource} value={resourceId} onChange={(e) => setResourceId(e.target.value)}>
+          <option value="">{t.common.allFeminine}</option>
           {resources.data?.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}

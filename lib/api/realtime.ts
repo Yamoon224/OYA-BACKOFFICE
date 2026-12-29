@@ -3,15 +3,15 @@ import Pusher from 'pusher-js';
 import { authorizeChannel } from './client';
 
 export interface Alert {
-  establishmentId: number;
+  establishmentId: string;
   type: string;
-  bookingId: number;
+  bookingId: string;
   number: string;
 }
 
 /** Subscribes to the alerts of the establishments (BO-01). Returns the unsubscribe function. */
 export function listenForAlerts(
-  establishmentIds: number[],
+  establishmentIds: string[],
   onAlert: (alert: Alert) => void,
   onState: (live: boolean) => void,
 ): () => void {

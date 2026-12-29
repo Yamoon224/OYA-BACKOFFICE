@@ -23,14 +23,14 @@ vi.mock('laravel-echo', () => ({
 describe('live connection', () => {
   it('does nothing without a key', () => {
     vi.stubEnv('NEXT_PUBLIC_REVERB_KEY', '');
-    listenForAlerts([1], vi.fn(), vi.fn())();
+    listenForAlerts(['1'], vi.fn(), vi.fn())();
     expect(listen).not.toHaveBeenCalled();
   });
 
   it('subscribes to each establishment, reports its state and closes', async () => {
     vi.stubEnv('NEXT_PUBLIC_REVERB_KEY', 'k');
     const state = vi.fn();
-    const stop = listenForAlerts([1, 2], vi.fn(), state);
+    const stop = listenForAlerts(['1', '2'], vi.fn(), state);
     changed({ current: 'connected' });
     expect(state).toHaveBeenCalledWith(true);
     expect(listen).toHaveBeenCalledTimes(2);

@@ -16,8 +16,8 @@ export function Closures() {
   if (establishments.isPending || resources.isPending || closures.isPending) return <Loading />;
   if (closures.error) return <Failure error={closures.error} />;
 
-  const zone = (id: number) => establishments.data?.find((e) => e.id === id)?.timezone ?? 'UTC';
-  const label = (establishmentId: number, resourceId: number | null) =>
+  const zone = (id: string) => establishments.data?.find((e) => e.id === id)?.timezone ?? 'UTC';
+  const label = (establishmentId: string, resourceId: string | null) =>
     resourceId
       ? resources.data?.find((r) => r.id === resourceId)?.name
       : fill(t.closures.whole, { name: establishments.data?.find((e) => e.id === establishmentId)?.name ?? '' });
@@ -55,7 +55,7 @@ function NewClosureForm() {
   const establishments = useEstablishments();
   const resources = useResources();
   const create = useCreateClosure();
-  const [establishmentId, setEstablishmentId] = useState(0);
+  const [establishmentId, setEstablishmentId] = useState('');
   const [pending, setPending] = useState<NewClosure | null>(null);
   const establishment = establishments.data?.find((e) => e.id === establishmentId) ?? establishments.data?.[0];
   const affected = affectedBookings(create.error);
@@ -73,7 +73,7 @@ function NewClosureForm() {
           const value = (name: string) => String(data.get(name) ?? '');
           const closure: NewClosure = {
             establishment_id: establishment.id,
-            resource_id: Number(value('resource')) || null,
+            resource_id: value('resource') || null,
             starts_at: zonedToIso(value('from'), establishment.timezone),
             ends_at: zonedToIso(value('to'), establishment.timezone),
             reason: value('reason') || null,
@@ -85,7 +85,7 @@ function NewClosureForm() {
         <Select
           label={t.fields.establishment}
           value={establishment.id}
-          onChange={(e) => setEstablishmentId(Number(e.target.value))}
+          onChange={(e) => setEstablishmentId(e.target.value)}
         >
           {establishments.data?.map((e) => (
             <option key={e.id} value={e.id}>

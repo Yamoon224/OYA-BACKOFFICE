@@ -10,7 +10,7 @@ import { useBooking, useBookingAction, type Action } from './hooks';
 import { PeriodPicker, type When as Period } from './PeriodPicker';
 import { t } from '@/lib/i18n';
 
-export function BookingDetail({ id }: { id: number }) {
+export function BookingDetail({ id }: { id: string }) {
   const booking = useBooking(id);
   const [now] = useState(() => Date.now());
 

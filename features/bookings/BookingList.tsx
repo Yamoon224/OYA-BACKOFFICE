@@ -41,7 +41,7 @@ export function BookingList() {
         <Select
           label={t.fields.establishment}
           value={filters.establishment_id ?? ''}
-          onChange={(e) => set({ establishment_id: Number(e.target.value) || undefined })}
+          onChange={(e) => set({ establishment_id: e.target.value || undefined })}
         >
           <option value="">{t.common.all}</option>
           {establishments.data?.map((e) => (
@@ -53,7 +53,7 @@ export function BookingList() {
         <Select
           label={t.fields.resource}
           value={filters.resource_id ?? ''}
-          onChange={(e) => set({ resource_id: Number(e.target.value) || undefined })}
+          onChange={(e) => set({ resource_id: e.target.value || undefined })}
         >
           <option value="">{t.common.allFeminine}</option>
           {resources.data?.map((r) => (

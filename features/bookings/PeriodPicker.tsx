@@ -22,7 +22,7 @@ export function PeriodPicker({
   value,
   onChange,
 }: {
-  resourceId: number;
+  resourceId: string;
   mode: 'slot' | 'period';
   timeZone: string;
   partySize: number;
@@ -31,7 +31,7 @@ export function PeriodPicker({
   value: When;
   onChange: (value: When) => void;
 }) {
-  const slots = useAvailability(mode === 'slot' ? resourceId : 0, date, partySize);
+  const slots = useAvailability(mode === 'slot' ? resourceId : '', date, partySize);
 
   if (mode === 'period') {
     return (

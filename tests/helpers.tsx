@@ -41,7 +41,7 @@ export function open(screen: ReactNode) {
 }
 
 export const account = {
-  id: 1,
+  id: '1',
   name: 'Agent Démo',
   email: 'agent@example.com',
   phone: null,
@@ -50,11 +50,11 @@ export const account = {
   two_factor_enabled: true,
   marketing_consent: false,
   disabled: false,
-  establishment_ids: [1],
+  establishment_ids: ['1'],
 };
 
 export const establishment = {
-  id: 1,
+  id: '1',
   name: 'Espace Démo',
   address: null,
   timezone: 'Africa/Abidjan',
@@ -63,8 +63,8 @@ export const establishment = {
 };
 
 export const resource = {
-  id: 3,
-  establishment_id: 1,
+  id: '3',
+  establishment_id: '1',
   name: 'Salle Baobab',
   type: 'room',
   description: null,
@@ -80,18 +80,18 @@ export const resource = {
   cancellation_hours: 24,
   published: true,
   establishment,
-  photos: [{ id: 5, url: 'http://localhost:8000/storage/a.webp' }],
+  photos: [{ id: '5', url: 'http://localhost:8000/storage/a.webp' }],
   views: [],
 };
 
 const today = new Date().toISOString().slice(0, 10);
 
-export const booking = (id: number, status = 'pending', hour = '09') => ({
+export const booking = (id: string, status = 'pending', hour = '09') => ({
   id,
   number: `R-${id}`,
   status,
-  resource: { id: 3, name: 'Salle Baobab' },
-  establishment_id: 1,
+  resource: { id: '3', name: 'Salle Baobab' },
+  establishment_id: '1',
   timezone: 'Africa/Abidjan',
   starts_at: `${today}T${hour}:00:00+00:00`,
   ends_at: `${today}T${hour}:30:00+00:00`,

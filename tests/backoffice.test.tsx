@@ -50,8 +50,8 @@ describe('rights and errors', () => {
     expect(atLeast('agent', 'manager')).toBe(false);
   });
   it('reads the bookings affected by a closure', () => {
-    const error = new ApiError(409, 'closure_has_bookings', 'x', {}, { affected: [{ id: 1 }] });
-    expect(affectedBookings(error)).toEqual([{ id: 1 }]);
+    const error = new ApiError(409, 'closure_has_bookings', 'x', {}, { affected: [{ id: '1' }] });
+    expect(affectedBookings(error)).toEqual([{ id: '1' }]);
     expect(affectedBookings(new Error('x'))).toBeNull();
   });
 });
