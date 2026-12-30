@@ -69,6 +69,7 @@ const groups: { title: string; entries: Entry[] }[] = [
       { href: '/ressources', label: t.menu.resources, role: 'manager', icon: 'room' },
       { href: '/fermetures', label: t.menu.closures, role: 'manager', icon: 'closed' },
       { href: '/etablissements', label: t.menu.establishments, role: 'manager', icon: 'place' },
+      { href: '/avis', label: t.menu.reviews, role: 'manager', icon: 'reviews' },
     ],
   },
   {

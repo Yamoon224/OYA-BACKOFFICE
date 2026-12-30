@@ -19,6 +19,23 @@ export function useClosures(list: object) {
   });
 }
 
+export function useReviews(list: object) {
+  const query = list as NonNullable<paths['/admin/reviews']['get']['parameters']['query']>;
+  return useQuery({
+    queryKey: ['reviews', query],
+    placeholderData: keepPreviousData,
+    queryFn: () => unwrap(api.GET('/admin/reviews', { params: { query } })),
+  });
+}
+
+export function useRemoveReview() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/admin/reviews/{id}', { params: { path: { id } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['reviews'] }),
+  });
+}
+
 export interface NewClosure {
   establishment_id: string;
   resource_id: string | null;

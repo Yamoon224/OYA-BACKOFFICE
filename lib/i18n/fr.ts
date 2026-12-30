@@ -54,9 +54,20 @@ export const fr = {
     establishments: 'Établissements',
     users: 'Utilisateurs',
     audit: 'Audit',
+    reviews: 'Avis',
     settings: 'Paramètres',
     signOut: 'Déconnexion',
     noAccess: 'Ce compte n’a pas accès au backoffice.',
+  },
+  reviews: {
+    title: 'Avis des clients',
+    intro:
+      'Retirez les avis injurieux, hors sujet ou mensongers. Un avis retiré est effacé et noté dans le journal d’audit.',
+    empty: 'Aucun avis pour le moment.',
+    columns: ['Date', 'Ressource', 'Auteur', 'Note', 'Commentaire', 'Actions'],
+    outOfFive: '{rating} sur 5',
+    removeOf: 'Retirer l’avis de {name} sur {resource}',
+    confirm: 'Confirmer le retrait',
   },
   alerts: {
     title: 'Backoffice',
