@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, Failure, Loading, Notice } from '@/components/ui';
 import { DataTable, useListState } from '@/components/ui/DataTable';
-import { formatDateTime } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { fill, t } from '@/lib/i18n';
 import { useRemoveReview, useReviews } from './hooks';
 
@@ -32,7 +32,7 @@ export function Reviews() {
         rows={reviews.data.data.map((review) => ({
           key: review.id,
           cells: [
-            formatDateTime(review.created_at, 'UTC'),
+            formatDate(review.created_at, 'UTC'),
             review.resource_name,
             review.author,
             fill(t.reviews.outOfFive, { rating: review.rating }),
