@@ -64,6 +64,14 @@ const groups: { title: string; entries: Entry[] }[] = [
     ],
   },
   {
+    title: t.groups.transport,
+    entries: [
+      { href: '/courses', label: t.menu.rides, role: 'agent', icon: 'ride' },
+      { href: '/taxis', label: t.menu.taxis, role: 'manager', icon: 'taxi' },
+      { href: '/forfaits', label: t.menu.fares, role: 'manager', icon: 'fare' },
+    ],
+  },
+  {
     title: t.groups.catalogue,
     entries: [
       { href: '/ressources', label: t.menu.resources, role: 'manager', icon: 'room' },
