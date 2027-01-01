@@ -20,7 +20,7 @@ export function Reports() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.reports.title}</h1>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="filters flex flex-wrap items-end gap-3">
         <Field label={t.reports.from} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field label={t.reports.to} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         <Select label={t.fields.establishment} value={establishment} onChange={(e) => setEstablishment(e.target.value)}>

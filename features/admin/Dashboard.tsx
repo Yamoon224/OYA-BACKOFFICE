@@ -48,7 +48,7 @@ function Figures() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="filters flex flex-wrap items-end gap-3">
         <Field label={t.reports.from} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field label={t.reports.to} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         {periods.map((days) => {

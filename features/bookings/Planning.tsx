@@ -43,7 +43,7 @@ export function Planning() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.planning.title}</h1>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="filters flex flex-wrap items-end gap-3">
         <Field
           label={t.planning.from}
           type="date"

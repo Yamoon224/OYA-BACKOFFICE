@@ -5,6 +5,8 @@ export const fr = {
   },
   common: {
     perPage: 'Par page',
+    sortBy: 'Trier par',
+    defaultOrder: 'Ordre habituel',
     everything: 'Tous',
     total: '{count} au total',
     page: '{page} / {pages}',

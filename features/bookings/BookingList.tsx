@@ -30,7 +30,7 @@ export function BookingList() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.bookings.title}</h1>
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="filters grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Select
           label={t.fields.status}
           value={filters.status ?? ''}
@@ -76,12 +76,14 @@ export function BookingList() {
             set({});
           }}
         />
-        <Field
-          label={t.bookings.search}
-          type="search"
-          value={filters.search ?? ''}
-          onChange={(e) => set({ search: e.target.value || undefined })}
-        />
+        <div className="filter-wide">
+          <Field
+            label={t.bookings.search}
+            type="search"
+            value={filters.search ?? ''}
+            onChange={(e) => set({ search: e.target.value || undefined })}
+          />
+        </div>
       </div>
       {list.isPending && <Loading />}
       {list.error && <Failure error={list.error} retry={() => void list.refetch()} />}

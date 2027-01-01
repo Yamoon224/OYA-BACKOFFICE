@@ -148,3 +148,82 @@ body {
 .chart-column {
   background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #4338ca));
 }
+
+/* A fieldset is otherwise never narrower than its content. */
+fieldset {
+  min-width: 0;
+}
+
+/* Phones: the filters of a screen share two columns instead of one line each. */
+@media (max-width: 39.999rem) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .filters > * {
+    min-width: 0;
+  }
+  .filters input,
+  .filters select {
+    width: 100%;
+  }
+  .filters .filter-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Below the width of a tablet, a row becomes a card that shows every value: nothing is
+   left off screen. The column name is written beside its value. */
+@media (max-width: 47.999rem) {
+  .data-table,
+  .data-table tbody,
+  .data-table tr {
+    display: block;
+    white-space: normal;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody tr {
+    padding: 0.5rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+  }
+  .data-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .data-table td {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    height: auto;
+    max-width: none;
+    min-height: 2rem;
+    overflow-wrap: anywhere;
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .data-table td > * {
+    justify-self: start;
+  }
+  .data-table td > span.flex {
+    flex-wrap: wrap;
+    justify-self: stretch;
+  }
+}
+
+/* The buttons of a card take its whole width: their column name says nothing more. */
+@media (max-width: 47.999rem) {
+  .data-table td:has(> span.flex) {
+    grid-template-columns: 1fr;
+    padding-block: 0.5rem;
+  }
+  .data-table td:has(> span.flex)::before {
+    display: none;
+  }
+}

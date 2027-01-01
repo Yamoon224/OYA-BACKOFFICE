@@ -17,6 +17,11 @@ export function useListState() {
     perPage,
     order,
     setPage,
+    /** Chosen at once, where there are no column headers to click. */
+    sortBy: (next: { key: string; dir: 'asc' | 'desc' } | null) => {
+      setOrder(next);
+      setPage(1);
+    },
     setPerPage: (value: string) => {
       setPerPage(value);
       setPage(1);
@@ -63,6 +68,35 @@ export function DataTable({
 
   return (
     <div className="space-y-2">
+      {/* On a phone the rows are cards: this takes the place of the column headers. */}
+      {sortKeys.some(Boolean) && (
+        <label className="flex items-center gap-2 text-sm md:hidden">
+          {t.common.sortBy}
+          <select
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-muted/60 bg-background px-3"
+            value={list.order ? `${list.order.key}:${list.order.dir}` : ''}
+            onChange={(e) => {
+              const [key, dir] = e.target.value.split(':');
+              list.sortBy(key ? { key, dir: dir === 'desc' ? 'desc' : 'asc' } : null);
+            }}
+          >
+            <option value="">{t.common.defaultOrder}</option>
+            {headers.flatMap((header, index) => {
+              const key = sortKeys[index];
+              return key
+                ? [
+                    <option key={`${key}:asc`} value={`${key}:asc`}>
+                      {header} ▲
+                    </option>,
+                    <option key={`${key}:desc`} value={`${key}:desc`}>
+                      {header} ▼
+                    </option>,
+                  ]
+                : [];
+            })}
+          </select>
+        </label>
+      )}
       <div
         className="overflow-x-auto rounded-xl border border-muted/25 shadow-md"
         role="region"
@@ -100,7 +134,9 @@ export function DataTable({
             {rows.map((row) => (
               <tr key={row.key}>
                 {row.cells.map((cell, index) => (
-                  <td key={index}>{cell}</td>
+                  <td key={index} data-label={headers[index]}>
+                    {cell}
+                  </td>
                 ))}
               </tr>
             ))}

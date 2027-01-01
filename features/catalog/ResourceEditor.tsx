@@ -30,7 +30,7 @@ export function ResourceEditor({ id }: { id?: string }) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{resource?.name ?? t.resources.create}</h1>
-      <div className={`grid items-start gap-4 ${resource ? 'xl:grid-cols-[3fr_2fr]' : ''}`}>
+      <div className={`grid grid-cols-1 items-start gap-4 ${resource ? 'xl:grid-cols-[3fr_2fr]' : ''}`}>
         <Details resource={resource} establishments={establishments.data ?? []} />
         {resource && (
           <div className="space-y-4">
